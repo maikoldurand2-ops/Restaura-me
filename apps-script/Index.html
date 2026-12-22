@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bom Par - Restaura-me • Controle Administrativo &amp; Microárea 2 | CnR Brás</title>
+  <meta name="description" content="Bom Par - Restaura-me: plataforma institucional para gestão administrativa, Microárea 2, pacientes, relatórios de visita, agenda médica do Dr. Muniz, fila odontológica e Arquivo Morto." />
+  <link rel="icon" type="image/png" href="https://maikoldurand2-ops.github.io/Restaura-me/assets/logo-bompar.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy: #0B2545;
+      --navy-deep: #071A31;
+      --navy-soft: #153864;
+      --crimson: #C81E25;
+      --crimson-dark: #A5171D;
+      --crimson-soft: rgba(200, 30, 37, 0.10);
+      --teal: #0EA5A4;
+      --teal-dark: #0B8382;
+      --teal-soft: rgba(14, 165, 164, 0.12);
+      --surface: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --shadow-sm: 0 1px 3px rgba(11, 37, 69, 0.06), 0 1px 2px rgba(11, 37, 69, 0.04);
+      --shadow-md: 0 10px 28px -6px rgba(11, 37, 69, 0.10), 0 4px 10px -4px rgba(11, 37, 69, 0.05);
+      --shadow-lg: 0 22px 46px -12px rgba(7, 26, 49, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--surface);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Faixa e Cabeçalho Institucional */
+    .inst-accent-bar {
+      height: 3.5px;
+      background: linear-gradient(90deg, var(--crimson) 0%, var(--crimson) 28%, var(--teal) 28%, var(--teal) 100%);
+    }
+    .inst-header {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(680px circle at 92% -10%, rgba(14, 165, 164, 0.22), transparent 58%),
+        radial-gradient(520px circle at 8% 120%, rgba(200, 30, 37, 0.16), transparent 55%),
+        linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 58%, var(--navy-soft) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .logo-shell {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 6px 11px;
+      box-shadow: 0 8px 22px rgba(7, 26, 49, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-shell img {
+      height: 36px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* Navegação Principal */
+    .nav-shell {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn:hover {
+      background-color: #F1F5F9;
+      color: var(--navy);
+    }
+    .tab-active {
+      background-color: var(--navy) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 16px -4px rgba(11, 37, 69, 0.30);
+    }
+    .tab-active .tab-badge {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    .tab-badge {
+      background-color: #E2E8F0;
+      color: #334155;
+      transition: all 180ms ease;
+    }
+
+    /* Pills & Botões */
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      transition: all 160ms ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: #F8FAFC;
+    }
+    .pill-active {
+      background-color: var(--navy) !important;
+      border-color: var(--navy) !important;
+      color: #FFFFFF !important;
+    }
+    .pill-active-teal {
+      background-color: var(--teal) !important;
+      border-color: var(--teal) !important;
+      color: #FFFFFF !important;
+    }
+    .pill-active-amber {
+      background-color: #D97706 !important;
+      border-color: #D97706 !important;
+      color: #FFFFFF !important;
+    }
+    .pill-active-crimson {
+      background-color: var(--crimson) !important;
+      border-color: var(--crimson) !important;
+      color: #FFFFFF !important;
+    }
+
+    .btn-navy {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      transition: all 160ms ease;
+    }
+    .btn-navy:hover { background-color: var(--navy-soft); transform: translateY(-1px); }
+    .btn-teal {
+      background-color: var(--teal);
+      color: #FFFFFF;
+      transition: all 160ms ease;
+    }
+    .btn-teal:hover { background-color: var(--teal-dark); transform: translateY(-1px); }
+    .btn-crimson {
+      background-color: var(--crimson);
+      color: #FFFFFF;
+      transition: all 160ms ease;
+    }
+    .btn-crimson:hover { background-color: var(--crimson-dark); transform: translateY(-1px); }
+
+    /* Cards & KPIs */
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #CBD5E1;
+    }
+
+    /* Cards Fotográficos — Frentes de Atuação CnR Brás (foto desobstruída no topo) */
+    .visual-card {
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
+    }
+    .visual-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #CBD5E1;
+    }
+    .visual-card-media {
+      position: relative;
+      height: 220px;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--navy-deep);
+    }
+    .visual-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .visual-card:hover .visual-card-img {
+      transform: scale(1.04);
+    }
+    .visual-card-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 26, 49, 0.36) 0%,
+        rgba(7, 26, 49, 0.04) 42%,
+        rgba(7, 26, 49, 0.16) 100%
+      );
+    }
+
+    /* Enquadramento preciso para as 3 fotos verticais (576x1024) */
+    .pos-abordagem { object-position: 50% 68%; }
+    .pos-enfermagem { object-position: 50% 42%; }
+    .pos-unidade { object-position: 50% 50%; }
+
+    /* Banner lateral/contextual nas abas operacionais */
+    .module-visual-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 100%);
+      border: 1px solid rgba(11, 37, 69, 0.16);
+      box-shadow: var(--shadow-md);
+    }
+    .module-visual-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Loader & Dropzone */
+    .loader {
+      border: 3px solid #E2E8F0;
+      border-top: 3px solid var(--teal);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--teal);
+      box-shadow: 0 0 0 0 rgba(14, 165, 164, 0.65);
+      animation: pulseRing 2.2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(14, 165, 164, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(14, 165, 164, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(14, 165, 164, 0); }
+    }
+
+    .dropzone {
+      border: 2px dashed #CBD5E1;
+      background: #F8FAFC;
+      transition: all 180ms ease;
+    }
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--teal);
+      background: rgba(14, 165, 164, 0.07);
+    }
+
+    .panel-surface {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      background: #FFFFFF;
+      color: var(--text);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14, 165, 164, 0.16);
+    }
+
+    .fade-in {
+      animation: fadeInUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Impressão da Ficha / Histórico Completo */
+    @media print {
+      body * { visibility: hidden; }
+      #modalHistorico, #modalHistorico * { visibility: visible; }
+      #modalHistorico {
+        position: absolute;
+        inset: 0;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #modalHistorico .no-print { display: none !important; }
+      #modalHistorico .print-sheet {
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Faixa Institucional Superior -->
+  <div class="inst-accent-bar"></div>
+
+  <!-- Cabeçalho Institucional BOMPAR / Restaura-me -->
+  <header class="inst-header text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="logo-shell" title="BOMPAR — Centro Social Nossa Senhora do Bom Parto">
+          <img
+            id="imgLogoBompar"
+            data-asset="logo-bompar.png"
+            data-extra-fallback="https://maikoldurand2-ops.github.io/restaura-me-bompar/assets/logo-bompar.png"
+            src="https://maikoldurand2-ops.github.io/Restaura-me/assets/logo-bompar.png"
+            alt="Logo oficial BOMPAR — Centro Social Nossa Senhora do Bom Parto"
+          />
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="bg-[#C81E25] text-white text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-md">BOM PAR</span>
+            <span class="bg-[#0EA5A4] text-white text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-md">RESTAURA-ME</span>
+            <span class="text-xs text-slate-300 font-medium">Consultório na Rua • CnR Brás • Microárea 2</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white mt-1 leading-tight">
+            Bom Par - Restaura-me
+            <span class="text-slate-300 font-medium text-xs sm:text-sm block sm:inline sm:ml-2 whitespace-nowrap">Controle Administrativo &amp; Agenda — Dr. Muniz</span>
+          </h1>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+            <p class="text-xs text-slate-300 flex items-center gap-2" id="statusConexao">
+              <span class="pulse-dot inline-block"></span>
+              <span>Conectando às planilhas do Google Drive...</span>
+            </p>
+            <div class="hidden sm:flex items-center gap-1.5 text-[11px]">
+              <span class="text-slate-500">•</span>
+              <a href="https://siga.saude.prefeitura.sp.gov.br/sms/login.do?method=logoff" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white underline decoration-white/30 underline-offset-2 transition">SIGA Saúde ↗</a>
+              <span class="text-slate-500">•</span>
+              <a href="https://sistema.saudepublica.digital/spdmpais.saopaulo/" target="_blank" rel="noopener noreferrer" class="text-teal-300 hover:text-teal-200 underline decoration-teal-300/40 underline-offset-2 transition">FastMedic ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="carregarDados()" class="bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5" title="Recarregar dados das planilhas">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>Atualizar</span>
+        </button>
+        <button type="button" onclick="abrirModalImportacao()" class="btn-teal text-xs sm:text-sm px-3.5 py-2 rounded-xl font-semibold shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Atualizar Base Microárea 2</span>
+        </button>
+        <button type="button" onclick="abrirModalPaciente()" class="btn-crimson text-xs sm:text-sm px-4 py-2 rounded-xl font-semibold shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Novo Paciente</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Faixa de Aviso (exibida apenas se aberto fora do Google Apps Script) -->
+  <div id="bannerModoDemo" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 text-xs px-4 py-2 text-center">
+    <strong>Modo de Pré-visualização Local:</strong> aberto fora do Google Apps Script — exibindo dados ilustrativos para validação visual. Ao implantar no Apps Script, conecta automaticamente às suas planilhas oficiais.
+  </div>
+
+  <!-- Navegação Principal -->
+  <nav class="nav-shell sticky top-0 z-30 shadow-sm" aria-label="Módulos do sistema">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1.5 py-2.5">
+      <button type="button" onclick="mudarAba('painel')" id="btn-painel" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Painel</span>
+      </button>
+      <button type="button" onclick="mudarAba('cadastrados')" id="btn-cadastrados" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Pacientes</span>
+        <span id="badge-tab-pacientes" class="tab-badge text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" onclick="mudarAba('relatorios')" id="btn-relatorios" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Relatórios de Visita</span>
+        <span id="badge-tab-relatorios" class="tab-badge text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" onclick="mudarAba('medico')" id="btn-medico" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+        <span>Agenda Médica</span>
+        <span id="badge-tab-medico" class="tab-badge text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" onclick="mudarAba('dentista')" id="btn-dentista" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <span>Fila Dentista</span>
+        <span id="badge-tab-dentista" class="tab-badge text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" onclick="mudarAba('arquivoMorto')" id="btn-arquivoMorto" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        <span>Arquivo Morto</span>
+        <span id="badge-tab-arquivo" class="tab-badge text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden bg-[#0B2545] text-white px-4 py-3 rounded-xl shadow-2xl border-l-4 border-[#0EA5A4] text-sm font-medium max-w-md flex items-center gap-2.5"></div>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1">
+
+    <!-- Loading Inicial -->
+    <div id="loadingOverlay" class="flex flex-col items-center justify-center py-20 gap-3.5 text-slate-500">
+      <div class="loader"></div>
+      <span class="text-sm font-medium text-slate-600">Carregando base administrativa, Microárea 2 e agenda do Dr. Muniz...</span>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- ABA 1: PAINEL ADMINISTRATIVO                                       -->
+    <!-- ================================================================== -->
+    <section id="aba-painel" class="hidden space-y-6 fade-in">
+
+      <!-- Grade de 6 KPIs Executivos -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+        <div class="kpi-card p-4 relative overflow-hidden">
+          <div class="h-1 w-10 rounded-full bg-[#0EA5A4] mb-3"></div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Microárea 2</p>
+          <p class="font-display text-3xl font-extrabold text-[#0B2545] mt-1.5" id="kpi-micro2-cadastrados">0</p>
+          <p class="text-xs text-slate-500 mt-1">Cadastrados ativos</p>
+        </div>
+        <div class="kpi-card p-4 relative overflow-hidden">
+          <div class="h-1 w-10 rounded-full bg-amber-500 mb-3"></div>
+          <p class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Eventuais</p>
+          <p class="font-display text-3xl font-extrabold text-amber-700 mt-1.5" id="kpi-eventuais">0</p>
+          <p class="text-xs text-slate-500 mt-1">Sem nº de prontuário</p>
+        </div>
+        <div class="kpi-card p-4 relative overflow-hidden">
+          <div class="h-1 w-10 rounded-full bg-[#0B2545] mb-3"></div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Base Ativa</p>
+          <p class="font-display text-3xl font-extrabold text-[#0B2545] mt-1.5" id="kpi-cadastrados">0</p>
+          <p class="text-xs text-slate-500 mt-1">Agenda Dr. / Restaura-me</p>
+        </div>
+        <div class="kpi-card p-4 relative overflow-hidden">
+          <div class="h-1 w-10 rounded-full bg-emerald-600 mb-3"></div>
+          <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Enfermagem</p>
+          <p class="font-display text-3xl font-extrabold text-emerald-700 mt-1.5" id="kpi-enfermagem">0</p>
+          <p class="text-xs text-slate-500 mt-1">Passaram em consulta</p>
+        </div>
+        <div class="kpi-card p-4 relative overflow-hidden">
+          <div class="h-1 w-10 rounded-full bg-sky-600 mb-3"></div>
+          <p class="text-[11px] font-bold text-sky-700 uppercase tracking-wider">Consultas Médicas</p>
+          <p class="font-display text-3xl font-extrabold text-sky-700 mt-1.5" id="kpi-medicas">0</p>
+          <p class="text-xs text-slate-500 mt-1">Agendadas Dr. Muniz</p>
+        </div>
+        <div class="kpi-card p-4 relative overflow-hidden">
+          <div class="h-1 w-10 rounded-full bg-[#C81E25] mb-3"></div>
+          <p class="text-[11px] font-bold text-[#C81E25] uppercase tracking-wider">Dentista / Arquivo</p>
+          <div class="flex items-baseline gap-1.5 mt-1.5">
+            <span class="font-display text-3xl font-extrabold text-[#0B2545]" id="kpi-dentista">0</span>
+            <span class="text-sm text-slate-400 font-semibold">/</span>
+            <span class="font-display text-2xl font-bold text-slate-500" id="kpi-arquivo-morto">0</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Fila dentista / Arquivo Morto</p>
+        </div>
+      </div>
+
+      <!-- Frentes de Atuação (3 Imagens Institucionais CnR Brás com Métricas Ao Vivo) -->
+      <div>
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-[#0EA5A4]">BOMPAR • Consultório na Rua — CnR Brás</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0B2545]">Frentes de Atuação &amp; Acesso Rápido</h2>
+          </div>
+          <p class="text-xs text-slate-500" id="infoUltimaAtualizacaoBase">Última atualização da base Microárea 2: —</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Card 1: Abordagem Territorial & Base Microárea 2 -->
+          <article class="visual-card">
+            <div class="visual-card-media">
+              <img
+                data-asset="cnr-equipe-abordagem.webp"
+                src="https://maikoldurand2-ops.github.io/Restaura-me/assets/cnr-equipe-abordagem.webp"
+                alt="Equipe do Consultório na Rua realizando abordagem humanizada e aferição de pressão em praça pública"
+                class="visual-card-img pos-abordagem"
+                loading="eager"
+              />
+              <div class="visual-card-scrim"></div>
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#0B2545]/85 text-white backdrop-blur-sm border border-white/15">Abordagem Territorial</span>
+                <span id="card-metric-abordagem" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0EA5A4] text-white shadow-sm">0 ativos</span>
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-[#0B2545] leading-snug">Microárea 2 &amp; Busca Ativa</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Gestão de cadastrados com prontuário, acompanhamento de eventuais e preservação completa no Arquivo Morto.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="mudarAba('cadastrados')" class="btn-navy text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Abrir Pacientes →
+                </button>
+                <button type="button" onclick="abrirModalImportacao()" class="bg-slate-100 hover:bg-slate-200 text-[#0B2545] text-xs font-semibold px-3 py-2 rounded-xl transition">
+                  Importar Base
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Enfermagem em Campo & Relatórios -->
+          <article class="visual-card">
+            <div class="visual-card-media">
+              <img
+                data-asset="cnr-enfermagem-campo.webp"
+                src="https://maikoldurand2-ops.github.io/Restaura-me/assets/cnr-enfermagem-campo.webp"
+                alt="Profissional de enfermagem em atendimento externo com tablet, estetoscópio e mochila médica"
+                class="visual-card-img pos-enfermagem"
+                loading="eager"
+              />
+              <div class="visual-card-scrim"></div>
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#0B2545]/85 text-white backdrop-blur-sm border border-white/15">Enfermagem em Campo</span>
+                <span id="card-metric-enfermagem" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shadow-sm">0 visitas</span>
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-[#0B2545] leading-snug">Visitas &amp; Registro Digital</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Evolução das visitas domiciliares e de rua, sinais vitais, encaminhamentos e status de consulta de enfermagem.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="mudarAba('relatorios')" class="btn-teal text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Registrar Visita →
+                </button>
+                <button type="button" onclick="mudarAba('arquivoMorto')" class="bg-slate-100 hover:bg-slate-200 text-[#0B2545] text-xs font-semibold px-3 py-2 rounded-xl transition">
+                  Arquivo Morto
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Unidade Móvel & Consultas Dr. Muniz -->
+          <article class="visual-card">
+            <div class="visual-card-media">
+              <img
+                data-asset="cnr-unidade-movel.webp"
+                src="https://maikoldurand2-ops.github.io/Restaura-me/assets/cnr-unidade-movel.webp"
+                alt="Unidade móvel clínica de saúde com profissional acolhendo paciente para consulta"
+                class="visual-card-img pos-unidade"
+                loading="eager"
+              />
+              <div class="visual-card-scrim"></div>
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#0B2545]/85 text-white backdrop-blur-sm border border-white/15">Acolhimento Clínico</span>
+                <span id="card-metric-clinico" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#C81E25] text-white shadow-sm">0 consultas</span>
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-[#0B2545] leading-snug">Agenda Médica &amp; Odontologia</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Agendamento integrado à planilha compartilhada do Dr. Muniz e controle de prioridades da fila odontológica.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="mudarAba('medico')" class="btn-crimson text-xs font-bold px-3.5 py-2 rounded-xl">
+                  Agenda Dr. Muniz →
+                </button>
+                <button type="button" onclick="mudarAba('dentista')" class="bg-slate-100 hover:bg-slate-200 text-[#0B2545] text-xs font-semibold px-3 py-2 rounded-xl transition">
+                  Fila Dentista
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Barra de Sincronização Rápida Microárea 2 -->
+      <div class="panel-surface p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-[#0EA5A4]/12 text-[#0B8382] flex items-center justify-center shrink-0 border border-[#0EA5A4]/25">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-[#0B2545]">Reconciliação Inteligente — Planilha da Microárea 2</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              Importe Excel/CSV ou Google Sheets com pré-visualização segura. Pacientes sem prontuário permanecem como <strong>Eventuais</strong> e são promovidos automaticamente para <strong>Cadastrados</strong> quando entram na planilha. Cadastrados ausentes são preservados no <strong>Arquivo Morto</strong> com todo o histórico.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" onclick="abrirModalImportacao()" class="btn-teal px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Importar Planilha</span>
+          </button>
+          <button type="button" onclick="mudarAba('arquivoMorto')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+            Ver Arquivo Morto
+          </button>
+        </div>
+      </div>
+
+      <!-- Alertas Clínicos Prioritários -->
+      <div class="panel-surface p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <div>
+              <h2 class="text-base font-extrabold text-[#0B2545]">Pacientes com Alertas Clínicos Prioritários</h2>
+              <p class="text-xs text-slate-500">Tuberculose, hipertensão/diabetes de alto risco, vacinas em atraso e acompanhamento prioritário</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800" id="qtdAlertasPainel">0 paciente(s)</span>
+        </div>
+        <div id="listaAlertasPainel" class="space-y-2.5 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 2: PACIENTES (MICROÁREA 2 & EVENTUAIS)                         -->
+    <!-- ================================================================== -->
+    <section id="aba-cadastrados" class="hidden space-y-4 fade-in">
+      <div class="panel-surface p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filtro de situação cadastral">
+            <button type="button" onclick="definirFiltroSituacao('todos')" id="pill-todos" class="pill-btn pill-active px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+              Todos (<span id="count-pill-todos">0</span>)
+            </button>
+            <button type="button" onclick="definirFiltroSituacao('Cadastrado')" id="pill-Cadastrado" class="pill-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+              Microárea 2 — Cadastrados (<span id="count-pill-cadastrados">0</span>)
+            </button>
+            <button type="button" onclick="definirFiltroSituacao('Eventual')" id="pill-Eventual" class="pill-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+              Eventuais (<span id="count-pill-eventuais">0</span>)
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportarPacientesCSV()" class="bg-slate-100 hover:bg-slate-200 text-[#0B2545] text-xs px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5" title="Exportar lista filtrada em CSV UTF-8 (compatível com Excel e FastMedic)">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Exportar CSV</span>
+            </button>
+            <button type="button" onclick="abrirModalImportacao()" class="btn-teal text-xs px-3.5 py-2 rounded-xl font-semibold">
+              Atualizar Base Microárea 2
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-3 justify-between pt-3 border-t border-slate-100">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="buscaPaciente" oninput="filtrarPacientes()" placeholder="Buscar por nome, CPF, CNS/SUS, nº prontuário, mãe ou endereço..." class="field-input pl-10">
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filtroEnfermagem" onchange="filtrarPacientes()" class="field-input w-auto min-w-[210px]">
+              <option value="todos">Todos os status (Enfermagem)</option>
+              <option value="Sim">Já passou em Enfermagem</option>
+              <option value="Não">Pendente Enfermagem</option>
+            </select>
+            <label class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer hover:border-amber-400 transition select-none">
+              <input type="checkbox" id="filtroApenasAlertas" onchange="filtrarPacientes()" class="w-3.5 h-3.5 accent-[#C81E25]">
+              <span>Somente Alertas</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="contadorFiltroPacientes">Exibindo 0 pacientes</span>
+          <button type="button" id="btnLimparFiltrosPac" onclick="limparFiltrosPacientes()" class="hidden text-[#0EA5A4] hover:underline font-semibold">Limpar filtros</button>
+        </div>
+      </div>
+
+      <div id="gridPacientes" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 3: RELATÓRIOS DE VISITA                                        -->
+    <!-- ================================================================== -->
+    <section id="aba-relatorios" class="hidden space-y-6 fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Card Fotográfico Contextual: Enfermagem em Campo -->
+        <aside class="lg:col-span-4 module-visual-banner text-white flex flex-col justify-between min-h-[260px]">
+          <div class="relative h-56 lg:h-64 w-full overflow-hidden">
+            <img
+              data-asset="cnr-enfermagem-campo.webp"
+              src="https://maikoldurand2-ops.github.io/Restaura-me/assets/cnr-enfermagem-campo.webp"
+              alt="Atendimento de enfermagem em campo com tablet e kit médico"
+              class="module-visual-photo pos-enfermagem"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071A31] via-[#071A31]/35 to-transparent"></div>
+            <span class="absolute top-3 left-3 text-[10px] font-extrabold uppercase tracking-wider bg-[#0EA5A4] text-white px-2.5 py-1 rounded-full shadow-sm">Registro de Campo</span>
+          </div>
+          <div class="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
+            <div>
+              <h2 class="text-base font-extrabold">Evolução &amp; Visitas em Campo</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Cada relatório registrado atualiza automaticamente a data da última visita e, quando marcado, o indicador de <strong>Consulta de Enfermagem</strong> no Painel.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-center">
+              <div class="bg-white/10 rounded-xl p-2.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Total Visitas</p>
+                <p id="stat-rel-total" class="font-display text-xl font-extrabold text-white mt-0.5">0</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2.5">
+                <p class="text-[10px] uppercase tracking-wider text-teal-200 font-semibold">Com Enfermagem</p>
+                <p id="stat-rel-enf" class="font-display text-xl font-extrabold text-teal-300 mt-0.5">0</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Formulário de Novo Relatório -->
+        <div class="lg:col-span-8 panel-surface p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-extrabold text-[#0B2545]">Novo Relatório do Dia da Visita</h2>
+              <p class="text-xs text-slate-500">Preencha os dados do atendimento realizado pela equipe CnR Brás</p>
+            </div>
+          </div>
+          <form onsubmit="enviarRelatorio(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="rel-paciente" class="block text-xs font-semibold text-slate-600 mb-1">Paciente *</label>
+              <select id="rel-paciente" required class="field-input"></select>
+            </div>
+            <div>
+              <label for="rel-data" class="block text-xs font-semibold text-slate-600 mb-1">Data da Visita *</label>
+              <input type="date" id="rel-data" required class="field-input">
+            </div>
+            <div>
+              <label for="rel-tipo" class="block text-xs font-semibold text-slate-600 mb-1">Tipo de Atendimento *</label>
+              <select id="rel-tipo" required class="field-input">
+                <option value="Consulta de Enfermagem">Consulta de Enfermagem</option>
+                <option value="Visita Domiciliar / ACS">Visita Domiciliar / ACS</option>
+                <option value="Atendimento Médico">Atendimento Médico</option>
+                <option value="Atendimento Odontológico">Atendimento Odontológico</option>
+              </select>
+            </div>
+            <div>
+              <label for="rel-profissional" class="block text-xs font-semibold text-slate-600 mb-1">Profissional Responsável *</label>
+              <input type="text" id="rel-profissional" required placeholder="Ex: Enf. Maria / ACS Maiko" class="field-input">
+            </div>
+            <div class="md:col-span-2">
+              <label class="flex items-center gap-2.5 text-sm font-medium text-[#0B2545] bg-[#0EA5A4]/10 p-3 rounded-xl border border-[#0EA5A4]/30 cursor-pointer">
+                <input type="checkbox" id="rel-enfermagem" checked class="w-4 h-4 accent-[#0EA5A4]">
+                Marcar que este paciente JÁ PASSOU em Consulta de Enfermagem (atualiza o Painel Administrativo)
+              </label>
+            </div>
+            <div class="md:col-span-2">
+              <label for="rel-texto" class="block text-xs font-semibold text-slate-600 mb-1">Relatório / Evolução da Visita *</label>
+              <textarea id="rel-texto" rows="3" required placeholder="Descreva os sinais vitais, queixas, orientações e encaminhamentos realizados no dia..." class="field-input"></textarea>
+            </div>
+            <div class="md:col-span-2 flex justify-end">
+              <button type="submit" class="btn-navy px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Salvar Relatório</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabela Histórico de Relatórios -->
+      <div class="panel-surface p-5 overflow-x-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h3 class="text-sm font-extrabold text-[#0B2545]">Histórico de Relatórios</h3>
+          <input type="text" id="buscaRelatorios" oninput="renderizarRelatorios()" placeholder="Filtrar por paciente, tipo, profissional ou evolução..." class="field-input sm:w-80 text-xs">
+        </div>
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="p-3">Data</th>
+              <th class="p-3">Paciente</th>
+              <th class="p-3">Tipo</th>
+              <th class="p-3">Profissional</th>
+              <th class="p-3">Enfermagem</th>
+              <th class="p-3">Relatório</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaRelatorios" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 4: AGENDA MÉDICA (DR. MUNIZ)                                   -->
+    <!-- ================================================================== -->
+    <section id="aba-medico" class="hidden space-y-6 fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Card Fotográfico Contextual: Unidade Móvel / Acolhimento Dr. Muniz -->
+        <aside class="lg:col-span-4 module-visual-banner text-white flex flex-col justify-between min-h-[260px]">
+          <div class="relative h-56 lg:h-64 w-full overflow-hidden">
+            <img
+              data-asset="cnr-unidade-movel.webp"
+              src="https://maikoldurand2-ops.github.io/Restaura-me/assets/cnr-unidade-movel.webp"
+              alt="Unidade móvel clínica com acolhimento humanizado ao paciente"
+              class="module-visual-photo pos-unidade"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071A31] via-[#071A31]/35 to-transparent"></div>
+            <span class="absolute top-3 left-3 text-[10px] font-extrabold uppercase tracking-wider bg-[#C81E25] text-white px-2.5 py-1 rounded-full shadow-sm">Agenda Dr. Muniz</span>
+          </div>
+          <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
+            <div>
+              <h2 class="text-base font-extrabold">Consultório Móvel &amp; Agenda</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Sincronização direta com a planilha compartilhada do Dr. Muniz no Google Drive. Registre comparecimentos e faltas com um clique.
+              </p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
+              <div class="bg-white/10 rounded-xl p-2">
+                <p class="text-[10px] uppercase text-sky-200 font-semibold">Agend.</p>
+                <p id="stat-med-agendado" class="font-display text-lg font-extrabold text-white">0</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2">
+                <p class="text-[10px] uppercase text-emerald-200 font-semibold">Compar.</p>
+                <p id="stat-med-compareceu" class="font-display text-lg font-extrabold text-emerald-300">0</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2">
+                <p class="text-[10px] uppercase text-rose-200 font-semibold">Faltas</p>
+                <p id="stat-med-faltou" class="font-display text-lg font-extrabold text-rose-300">0</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Formulário Agendar Consulta -->
+        <div class="lg:col-span-8 panel-surface p-5 sm:p-6">
+          <div class="pb-3 mb-4 border-b border-slate-100">
+            <h2 class="text-base font-extrabold text-[#0B2545]">Agendar Consulta Médica (Planilha Drive — Dr. Muniz)</h2>
+            <p class="text-xs text-slate-500">Selecione o paciente ativo, data, horário e motivo do agendamento</p>
+          </div>
+          <form onsubmit="enviarAgendaMedica(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-3">
+              <label for="med-paciente" class="block text-xs font-semibold text-slate-600 mb-1">Paciente *</label>
+              <select id="med-paciente" required class="field-input"></select>
+            </div>
+            <div>
+              <label for="med-data" class="block text-xs font-semibold text-slate-600 mb-1">Data da Consulta *</label>
+              <input type="date" id="med-data" required class="field-input">
+            </div>
+            <div>
+              <label for="med-hora" class="block text-xs font-semibold text-slate-600 mb-1">Horário *</label>
+              <input type="time" id="med-hora" required class="field-input">
+            </div>
+            <div>
+              <label for="med-obs" class="block text-xs font-semibold text-slate-600 mb-1">Observações / Motivo</label>
+              <input type="text" id="med-obs" placeholder="Ex: Renovação de receita, avaliação..." class="field-input">
+            </div>
+            <div class="md:col-span-3 flex justify-end pt-2">
+              <button type="submit" class="btn-teal px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Agendar Consulta Médica</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabela Consultas Agendadas -->
+      <div class="panel-surface p-5 overflow-x-auto">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-extrabold text-[#0B2545] mr-1">Consultas Agendadas</h3>
+            <button type="button" onclick="definirFiltroMedico('todos')" id="fmed-todos" class="pill-btn pill-active px-2.5 py-1 rounded-full text-xs font-semibold">Todas</button>
+            <button type="button" onclick="definirFiltroMedico('AGENDADO')" id="fmed-AGENDADO" class="pill-btn px-2.5 py-1 rounded-full text-xs font-semibold">Agendadas</button>
+            <button type="button" onclick="definirFiltroMedico('COMPARECEU')" id="fmed-COMPARECEU" class="pill-btn px-2.5 py-1 rounded-full text-xs font-semibold">Compareceu</button>
+            <button type="button" onclick="definirFiltroMedico('FALTOU')" id="fmed-FALTOU" class="pill-btn px-2.5 py-1 rounded-full text-xs font-semibold">Faltou</button>
+          </div>
+          <input type="text" id="buscaMedico" oninput="renderizarAgendaMedica()" placeholder="Buscar paciente, CNS ou observação..." class="field-input md:w-72 text-xs">
+        </div>
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="p-3">Data / Hora</th>
+              <th class="p-3">Paciente</th>
+              <th class="p-3">CNS/SUS</th>
+              <th class="p-3">Telefone</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Observações</th>
+              <th class="p-3" data-col-acoes="1">Presença</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaAgendaMedica" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 5: FILA DE ESPERA - DENTISTA                                   -->
+    <!-- ================================================================== -->
+    <section id="aba-dentista" class="hidden space-y-6 fade-in">
+      <div class="panel-surface p-5 sm:p-6">
+        <div class="pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-base font-extrabold text-[#0B2545]">Adicionar à Fila de Espera Dentista</h2>
+          <p class="text-xs text-slate-500">Organize encaminhamentos odontológicos por ordem de solicitação e prioridade clínica</p>
+        </div>
+        <form onsubmit="enviarFilaDentista(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="dent-paciente" class="block text-xs font-semibold text-slate-600 mb-1">Paciente *</label>
+            <select id="dent-paciente" required class="field-input"></select>
+          </div>
+          <div>
+            <label for="dent-prioridade" class="block text-xs font-semibold text-slate-600 mb-1">Prioridade *</label>
+            <select id="dent-prioridade" required class="field-input">
+              <option value="Normal">Normal</option>
+              <option value="Prioritário">Prioritário (Idoso / Crônico)</option>
+              <option value="Urgência (Dor)">Urgência (Dor / Infecção)</option>
+            </select>
+          </div>
+          <div>
+            <label for="dent-obs" class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
+            <input type="text" id="dent-obs" placeholder="Ex: Dor no dente, necessidade de prótese..." class="field-input">
+          </div>
+          <div class="md:col-span-3 flex justify-end">
+            <button type="submit" class="btn-navy px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">+ Colocar na Fila do Dentista</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-surface p-5 overflow-x-auto">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-extrabold text-[#0B2545] mr-1">Fila de Espera Dentista</h3>
+            <button type="button" onclick="definirFiltroDentista('todos')" id="fdent-todos" class="pill-btn pill-active px-2.5 py-1 rounded-full text-xs font-semibold">Todos</button>
+            <button type="button" onclick="definirFiltroDentista('Aguardando')" id="fdent-Aguardando" class="pill-btn px-2.5 py-1 rounded-full text-xs font-semibold">Aguardando</button>
+            <button type="button" onclick="definirFiltroDentista('Agendado')" id="fdent-Agendado" class="pill-btn px-2.5 py-1 rounded-full text-xs font-semibold">Agendados</button>
+            <button type="button" onclick="definirFiltroDentista('Atendido')" id="fdent-Atendido" class="pill-btn px-2.5 py-1 rounded-full text-xs font-semibold">Atendidos</button>
+          </div>
+          <input type="text" id="buscaDentista" oninput="renderizarFilaDentista()" placeholder="Buscar paciente ou prioridade..." class="field-input md:w-72 text-xs">
+        </div>
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="p-3">Solicitação</th>
+              <th class="p-3">Paciente</th>
+              <th class="p-3">Prioridade</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Data Agendada</th>
+              <th class="p-3">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaDentista" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 6: ARQUIVO MORTO                                               -->
+    <!-- ================================================================== -->
+    <section id="aba-arquivoMorto" class="hidden space-y-4 fade-in">
+      <div class="panel-surface p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-200 hidden sm:block">
+            <img
+              data-asset="cnr-equipe-abordagem.webp"
+              src="https://maikoldurand2-ops.github.io/Restaura-me/assets/cnr-equipe-abordagem.webp"
+              alt="Equipe Consultório na Rua"
+              class="w-full h-full object-cover pos-abordagem"
+            />
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-[#0B2545]">Arquivo Morto — Histórico Preservado</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
+              Pacientes cadastrados que deixaram de constar na planilha atualizada da Microárea 2. Todos os dados cadastrais, visitas, consultas médicas, atendimentos e registros odontológicos do princípio ao fim ficam preservados e restauráveis aqui.
+            </p>
+          </div>
+        </div>
+        <input type="text" id="buscaArquivoMorto" oninput="renderizarArquivoMorto()" placeholder="Buscar por nome, CPF, CNS ou prontuário..." class="field-input lg:w-80 shrink-0">
+      </div>
+
+      <div class="panel-surface p-5 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="p-3">Arquivado em</th>
+              <th class="p-3">Paciente</th>
+              <th class="p-3">Prontuário / Docs</th>
+              <th class="p-3">Registros Preservados</th>
+              <th class="p-3">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaArquivoMorto" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-3.5 px-4 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>Bom Par - Restaura-me</strong> • Centro Social Nossa Senhora do Bom Parto — Consultório na Rua (CnR Brás)</span>
+      <span>Microárea 2 &amp; Agenda Médica — Dr. Muniz</span>
+    </div>
+  </footer>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL 1: CADASTRAR / EDITAR PACIENTE                                 -->
+  <!-- ==================================================================== -->
+  <div id="modalPaciente" role="dialog" aria-modal="true" onclick="if(event.target===this) fecharModalPaciente()" class="fixed inset-0 bg-[#071A31]/65 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 fade-in">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0EA5A4]">Cadastro Restaura-me</span>
+          <h3 id="modalTitulo" class="text-lg font-extrabold text-[#0B2545]">Editar Paciente</h3>
+          <p class="text-xs text-slate-500">Pacientes sem Nº Prontuário são classificados automaticamente como Eventuais.</p>
+        </div>
+        <button type="button" onclick="fecharModalPaciente()" aria-label="Fechar janela" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none flex items-center justify-center">&times;</button>
+      </div>
+      <form onsubmit="salvarPacienteForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+        <input type="hidden" id="pac-id">
+        <div class="md:col-span-2">
+          <label for="pac-nome" class="block text-xs font-semibold text-slate-600 mb-1">Nome Completo *</label>
+          <input type="text" id="pac-nome" required class="field-input">
+        </div>
+        <div>
+          <label for="pac-nasc" class="block text-xs font-semibold text-slate-600 mb-1">Data de Nascimento</label>
+          <input type="text" id="pac-nasc" placeholder="DD/MM/AAAA" class="field-input">
+        </div>
+        <div>
+          <label for="pac-idade" class="block text-xs font-semibold text-slate-600 mb-1">Idade</label>
+          <input type="number" id="pac-idade" class="field-input">
+        </div>
+        <div>
+          <label for="pac-sexo" class="block text-xs font-semibold text-slate-600 mb-1">Sexo</label>
+          <select id="pac-sexo" class="field-input">
+            <option value="MASCULINO">MASCULINO</option>
+            <option value="FEMININO">FEMININO</option>
+            <option value="OUTRO">OUTRO</option>
+          </select>
+        </div>
+        <div>
+          <label for="pac-cpf" class="block text-xs font-semibold text-slate-600 mb-1">CPF</label>
+          <input type="text" id="pac-cpf" class="field-input">
+        </div>
+        <div>
+          <label for="pac-cns" class="block text-xs font-semibold text-slate-600 mb-1">Cartão SUS (CNS)</label>
+          <input type="text" id="pac-cns" class="field-input">
+        </div>
+        <div>
+          <label for="pac-prontuario" class="block text-xs font-semibold text-slate-600 mb-1">Nº Prontuário</label>
+          <input type="text" id="pac-prontuario" placeholder="Em branco = Eventual" class="field-input">
+        </div>
+        <div class="md:col-span-2">
+          <label for="pac-mae" class="block text-xs font-semibold text-slate-600 mb-1">Nome da Mãe</label>
+          <input type="text" id="pac-mae" class="field-input">
+        </div>
+        <div>
+          <label for="pac-tel" class="block text-xs font-semibold text-slate-600 mb-1">Telefone</label>
+          <input type="text" id="pac-tel" class="field-input">
+        </div>
+        <div>
+          <label for="pac-enf" class="block text-xs font-semibold text-slate-600 mb-1">Passou em Enfermagem?</label>
+          <select id="pac-enf" class="field-input">
+            <option value="Não">Não</option>
+            <option value="Sim">Sim</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="pac-end" class="block text-xs font-semibold text-slate-600 mb-1">Endereço / Local de Permanência</label>
+          <input type="text" id="pac-end" class="field-input">
+        </div>
+        <div class="md:col-span-2">
+          <label for="pac-alertas" class="block text-xs font-semibold text-slate-600 mb-1">Alertas / Observações Clínicas</label>
+          <textarea id="pac-alertas" rows="3" class="field-input"></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 mt-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="fecharModalPaciente()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">Cancelar</button>
+          <button type="submit" class="btn-teal px-5 py-2 rounded-xl font-semibold shadow-sm">Salvar Cadastro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL 2: ATUALIZAR BASE MICROÁREA 2 (EXCEL/CSV OU GOOGLE SHEETS)     -->
+  <!-- ==================================================================== -->
+  <div id="modalImportacao" role="dialog" aria-modal="true" onclick="if(event.target===this) fecharModalImportacao()" class="fixed inset-0 bg-[#071A31]/65 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-5 fade-in">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0EA5A4]">Sincronização Microárea 2</span>
+          <h3 class="text-lg font-extrabold text-[#0B2545]">Atualizar Base de Pacientes — Microárea 2</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Envie Excel/CSV ou informe um Google Sheets. Sempre faça a pré-visualização antes de confirmar.</p>
+        </div>
+        <button type="button" onclick="fecharModalImportacao()" aria-label="Fechar janela" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none flex items-center justify-center">&times;</button>
+      </div>
+
+      <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="tab-imp-excel" onclick="mudarModoImportacao('excel')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-[#0B2545] text-white transition">
+          Arquivo Excel / CSV (.xlsx, .xls, .csv)
+        </button>
+        <button type="button" id="tab-imp-sheets" onclick="mudarModoImportacao('sheets')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#0B2545] transition">
+          Planilha do Google Sheets (Link / ID)
+        </button>
+      </div>
+
+      <div id="painel-imp-excel" class="space-y-3">
+        <div id="dropzoneExcel" class="dropzone rounded-2xl p-6 text-center cursor-pointer" onclick="document.getElementById('inputArquivoExcel').click()">
+          <input type="file" id="inputArquivoExcel" accept=".xlsx,.xls,.csv" class="hidden" onchange="processarArquivoSelecionado(this.files[0])">
+          <div class="w-12 h-12 rounded-2xl bg-[#0EA5A4]/12 text-[#0B8382] mx-auto mb-2.5 flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <p class="text-sm font-bold text-[#0B2545]">Clique para escolher ou arraste a planilha da Microárea 2 aqui</p>
+          <p class="text-xs text-slate-500 mt-1">Formatos aceitos: .xlsx, .xls ou .csv (detecta automaticamente Nome, Prontuário, CPF, CNS, Nascimento, Mãe, Telefone, Endereço)</p>
+          <p id="nomeArquivoSelecionado" class="text-xs font-bold text-[#0EA5A4] mt-2"></p>
+        </div>
+      </div>
+
+      <div id="painel-imp-sheets" class="hidden space-y-3">
+        <div>
+          <label for="imp-sheets-url" class="block text-xs font-semibold text-slate-600 mb-1">URL ou ID da Planilha do Google Sheets *</label>
+          <input type="text" id="imp-sheets-url" placeholder="https://docs.google.com/spreadsheets/d/..." class="field-input">
+        </div>
+        <div>
+          <label for="imp-sheets-aba" class="block text-xs font-semibold text-slate-600 mb-1">Nome da Aba (opcional — se vazio, usa a primeira aba)</label>
+          <input type="text" id="imp-sheets-aba" placeholder="Ex: Microárea 2 ou Pacientes" class="field-input">
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1">
+        <p class="font-bold text-[#0B2545]">Regras aplicadas automaticamente:</p>
+        <p>• <strong>Eventual → Cadastrado:</strong> pacientes sem prontuário que aparecerem na planilha serão promovidos automaticamente mantendo todo o histórico.</p>
+        <p>• <strong>Eventuais mantidos:</strong> pacientes sem prontuário que não estiverem na planilha permanecem ativos como <strong>Eventuais</strong>.</p>
+        <p>• <strong>Arquivo Morto:</strong> pacientes já cadastrados que não constarem na nova planilha da Microárea 2 serão movidos para o <strong>Arquivo Morto</strong> com todos os registros do princípio ao fim.</p>
+      </div>
+
+      <div id="loadingImportacao" class="hidden flex items-center justify-center gap-3 py-4 text-sm text-slate-600">
+        <div class="loader"></div>
+        <span id="textoLoadingImportacao">Analisando planilha...</span>
+      </div>
+
+      <div id="resultadoPreviewImportacao" class="hidden space-y-4 border-t border-slate-200 pt-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-[#0B2545]">Pré-visualização das Alterações (Nenhuma alteração gravada ainda)</h4>
+          <span id="previewTotalLido" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+            <p class="text-[11px] font-bold text-emerald-700 uppercase">Novos</p>
+            <p id="prev-novos" class="font-display text-2xl font-extrabold text-emerald-800">0</p>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+            <p class="text-[11px] font-bold text-sky-700 uppercase">Promovidos</p>
+            <p id="prev-promovidos" class="font-display text-2xl font-extrabold text-sky-800">0</p>
+          </div>
+          <div class="bg-slate-100 border border-slate-200 rounded-xl p-2.5">
+            <p class="text-[11px] font-bold text-slate-600 uppercase">Mantidos Cad.</p>
+            <p id="prev-mantidos-cad" class="font-display text-2xl font-extrabold text-slate-800">0</p>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+            <p class="text-[11px] font-bold text-[#C81E25] uppercase">Arquivo Morto</p>
+            <p id="prev-arquivo" class="font-display text-2xl font-extrabold text-[#C81E25]">0</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+            <p class="text-[11px] font-bold text-amber-700 uppercase">Eventuais</p>
+            <p id="prev-eventuais" class="font-display text-2xl font-extrabold text-amber-800">0</p>
+          </div>
+        </div>
+
+        <div id="listasPreviewImportacao" class="space-y-3 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-200">
+        <button type="button" onclick="fecharModalImportacao()" class="px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="button" id="btnPreviewImportacao" onclick="executarImportacao(true)" class="btn-navy px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm">
+          Pré-visualizar Alterações
+        </button>
+        <button type="button" id="btnConfirmarImportacao" onclick="executarImportacao(false)" disabled class="btn-teal px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+          Confirmar Atualização
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL 3: HISTÓRICO COMPLETO DO PACIENTE (ATIVO OU ARQUIVO MORTO)     -->
+  <!-- ==================================================================== -->
+  <div id="modalHistorico" role="dialog" aria-modal="true" onclick="if(event.target===this) fecharModalHistorico()" class="fixed inset-0 bg-[#071A31]/65 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
+    <div class="print-sheet bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4 fade-in">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0EA5A4]">Bom Par - Restaura-me — Ficha Completa</span>
+          <h3 id="histTitulo" class="text-lg font-extrabold text-[#0B2545]">Histórico Completo do Paciente</h3>
+          <p id="histSubtitulo" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button type="button" onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Imprimir</span>
+          </button>
+          <button type="button" onclick="fecharModalHistorico()" aria-label="Fechar janela" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none flex items-center justify-center">&times;</button>
+        </div>
+      </div>
+
+      <div id="loadingHistorico" class="flex items-center justify-center gap-3 py-10 text-sm text-slate-500">
+        <div class="loader"></div>
+        <span>Carregando histórico completo do princípio ao fim...</span>
+      </div>
+
+      <div id="conteudoHistorico" class="hidden space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL 4: CONFIRMAÇÃO / ENTRADA RÁPIDA (SUBSTITUI PROMPT/CONFIRM)     -->
+  <!-- ==================================================================== -->
+  <div id="modalAcao" role="dialog" aria-modal="true" onclick="if(event.target===this) fecharModalAcao()" class="fixed inset-0 bg-[#071A31]/65 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 fade-in">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0EA5A4]">Confirmação</span>
+          <h3 id="acaoTitulo" class="text-base font-extrabold text-[#0B2545]">Confirmar ação</h3>
+        </div>
+        <button type="button" onclick="fecharModalAcao()" aria-label="Fechar janela" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 text-xl font-bold leading-none flex items-center justify-center">&times;</button>
+      </div>
+      <p id="acaoDescricao" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      <div id="acaoCampoWrap" class="hidden">
+        <label id="acaoCampoLabel" for="acaoCampoInput" class="block text-xs font-semibold text-slate-600 mb-1"></label>
+        <input type="text" id="acaoCampoInput" class="field-input" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="fecharModalAcao()" class="px-4 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+        <button type="button" id="acaoBtnConfirmar" onclick="confirmarModalAcao()" class="btn-teal px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================================
+    // ASSETS ESTÁVEIS VIA GITHUB PAGES (COM FALLBACK AUTOMÁTICO)
+    // ========================================================================
+    var ASSET_PAGES_BASE = 'https://maikoldurand2-ops.github.io/Restaura-me/assets/';
+    var ASSET_RAW_BASE = 'https://raw.githubusercontent.com/maikoldurand2-ops/Restaura-me/main/assets/';
+
+    function configurarImagensInstitucionais() {
+      var ehLocal = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      var imgs = document.querySelectorAll('img[data-asset]');
+      imgs.forEach(function (img) {
+        var arquivo = img.getAttribute('data-asset');
+        var extraFb = img.getAttribute('data-extra-fallback') || '';
+        var tentativas = [];
+        if (ehLocal) {
+          tentativas.push('../assets/' + arquivo);
+          tentativas.push('./assets/' + arquivo);
+        }
+        tentativas.push(ASSET_PAGES_BASE + arquivo);
+        tentativas.push(ASSET_RAW_BASE + arquivo);
+        if (arquivo.slice(-5) === '.webp') {
+          var jpgAlt = arquivo.slice(0, -5) + '.jpg';
+          tentativas.push(ASSET_PAGES_BASE + jpgAlt);
+          tentativas.push(ASSET_RAW_BASE + jpgAlt);
+        }
+        if (extraFb) tentativas.push(extraFb);
+
+        var idx = 0;
+        img.onerror = function () {
+          idx++;
+          if (idx < tentativas.length) {
+            img.src = tentativas[idx];
+          } else {
+            img.onerror = null;
+          }
+        };
+        img.src = tentativas[0];
+      });
+    }
+
+    // ========================================================================
+    // ESTADO GLOBAL
+    // ========================================================================
+    var DADOS = { cadastrados: [], cadastradosAtivos: [], relatorios: [], agendaMedica: [], filaDentista: [], kpis: {} };
+    var META_M2 = {
+      situacaoPorId: {},
+      situacaoPorNome: {},
+      arquivoMorto: [],
+      chavesArquivadas: { ids: {}, cpfs: {}, cnss: {}, prontuarios: {}, nomes: {} },
+      resumo: { totalAtivos: 0, totalCadastrados: 0, totalEventuais: 0, totalArquivoMorto: 0, ultimaAtualizacao: "" }
+    };
+    var abaAtual = 'painel';
+    var filtroSituacaoAtual = 'todos';
+    var filtroMedicoStatus = 'todos';
+    var filtroDentistaStatus = 'todos';
+    var pacientesFiltradosCache = [];
+
+    var modoImportacao = 'excel';
+    var linhasExcelCarregadas = [];
+    var nomeArquivoExcel = '';
+    var previewPronto = false;
+    var acaoModalCallback = null;
+
+    function temAppsScript() {
+      return (typeof google !== 'undefined' && google && google.script && google.script.run);
+    }
+
+    window.onload = function () {
+      configurarImagensInstitucionais();
+      var campoData = document.getElementById('rel-data');
+      if (campoData) campoData.valueAsDate = new Date();
+      var campoDataMed = document.getElementById('med-data');
+      if (campoDataMed) campoDataMed.valueAsDate = new Date();
+      configurarDropzoneExcel();
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+          fecharModalPaciente();
+          fecharModalImportacao();
+          fecharModalHistorico();
+          fecharModalAcao();
+        }
+      });
+      carregarDados();
+    };
+
+    // ========================================================================
+    // UTILITÁRIOS DE UI E NORMALIZAÇÃO
+    // ========================================================================
+    function escHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function escJsArg(s) {
+      return String(s == null ? "" : s)
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;")
+        .replace(/\r|\n/g, " ");
+    }
+
+    function normNomeCli(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+    }
+
+    function chaveDocCli(s) {
+      var d = String(s || "").replace(/\D/g, "");
+      return d ? (d.replace(/^0+/, "") || d) : "";
+    }
+
+    function temAlertaPrioritario(alerta) {
+      var al = String(alerta || "").toUpperCase();
+      return Boolean(al && (al.indexOf("TUBERCULOSE") >= 0 || al.indexOf("HIPERTENSO") >= 0 || al.indexOf("ATRASO") >= 0 || al.indexOf("ALTO RISCO") >= 0));
+    }
+
+    function mostrarToast(msg, tipo) {
+      var t = document.getElementById('toast');
+      var borda = tipo === 'erro' ? '#C81E25' : '#0EA5A4';
+      t.style.borderLeftColor = borda;
+      t.innerText = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 4200);
+    }
+
+    function abrirModalAcao(opts) {
+      document.getElementById('acaoTitulo').innerText = opts.titulo || "Confirmar ação";
+      document.getElementById('acaoDescricao').innerText = opts.descricao || "";
+      var wrap = document.getElementById('acaoCampoWrap');
+      var input = document.getElementById('acaoCampoInput');
+      var label = document.getElementById('acaoCampoLabel');
+      if (opts.comCampo) {
+        label.innerText = opts.campoLabel || "Informe";
+        input.placeholder = opts.campoPlaceholder || "";
+        input.value = opts.campoValor || "";
+        wrap.classList.remove('hidden');
+        setTimeout(function () { input.focus(); }, 60);
+      } else {
+        input.value = "";
+        wrap.classList.add('hidden');
+      }
+      var btn = document.getElementById('acaoBtnConfirmar');
+      btn.innerText = opts.textoConfirmar || "Confirmar";
+      btn.className = (opts.corBtn === 'crimson' ? 'btn-crimson' : 'btn-teal') + ' px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm';
+      acaoModalCallback = opts.onConfirm || null;
+      document.getElementById('modalAcao').classList.remove('hidden');
+    }
+
+    function fecharModalAcao() {
+      document.getElementById('modalAcao').classList.add('hidden');
+      acaoModalCallback = null;
+    }
+
+    function confirmarModalAcao() {
+      var val = document.getElementById('acaoCampoInput').value;
+      var cb = acaoModalCallback;
+      fecharModalAcao();
+      if (typeof cb === 'function') cb(val);
+    }
+
+    function mudarAba(aba) {
+      abaAtual = aba;
+      ['painel', 'cadastrados', 'relatorios', 'medico', 'dentista', 'arquivoMorto'].forEach(function (a) {
+        var sec = document.getElementById('aba-' + a);
+        var btn = document.getElementById('btn-' + a);
+        if (sec) sec.classList.add('hidden');
+        if (btn) btn.classList.remove('tab-active');
+      });
+      var secAtiva = document.getElementById('aba-' + aba);
+      var btnAtivo = document.getElementById('btn-' + aba);
+      if (secAtiva) secAtiva.classList.remove('hidden');
+      if (btnAtivo) btnAtivo.classList.add('tab-active');
+    }
+
+    // ========================================================================
+    // CARREGAMENTO DE DADOS (ORIGINAL + METADADOS MICROÁREA 2)
+    // ========================================================================
+    function carregarDadosDemoLocal_() {
+      document.getElementById('bannerModoDemo').classList.remove('hidden');
+      DADOS = {
+        cadastrados: [
+          {
+            "ID": "PAC-001", "Nome": "ANGELA MARIA DE OLIVEIRA", "Data de nascimento": "06/03/1970", "Idade": 56, "Sexo": "FEMININO",
+            "CPF": "123.456.789-01", "Cartão Nacional de Saúde (CNS/SUS)": "700001234567890", "Nº Prontuário": "M2-1042",
+            "Nome da mãe": "MARIA HELENA DE OLIVEIRA", "Telefone": "(11) 98765-4321", "Endereço": "Praça Padre Bento — Brás, São Paulo",
+            "Alertas/Observações": "VACINAS COVID-19 EM ATRASO | ACOMPANHADA NO CAPS ADULTO III MOOCA | MAMOGRAFIA PENDENTE",
+            "Passou Enfermagem?": "Sim", "Data Última Visita": "18/12/2026"
+          },
+          {
+            "ID": "PAC-002", "Nome": "JAIRO PEREIRA DA SILVA", "Data de nascimento": "14/08/1972", "Idade": 54, "Sexo": "MASCULINO",
+            "CPF": "234.567.890-12", "Cartão Nacional de Saúde (CNS/SUS)": "700002345678901", "Nº Prontuário": "M2-1088",
+            "Nome da mãe": "ANA PEREIRA DA SILVA", "Telefone": "(11) 97654-3210", "Endereço": "Av. Celso Garcia — Brás, São Paulo",
+            "Alertas/Observações": "TUBERCULOSE: ALTO RISCO | TUBERCULOSE PULMONAR EM TRATAMENTO SUPERVISIONADO",
+            "Passou Enfermagem?": "Sim", "Data Última Visita": "20/12/2026"
+          },
+          {
+            "ID": "PAC-003", "Nome": "CLAUDEIR DO CARMO PEDRA", "Data de nascimento": "22/05/1975", "Idade": 51, "Sexo": "MASCULINO",
+            "CPF": "345.678.901-23", "Cartão Nacional de Saúde (CNS/SUS)": "700003456789012", "Nº Prontuário": "",
+            "Nome da mãe": "LUIZA DO CARMO", "Telefone": "(11) 96543-2109", "Endereço": "Largo da Concórdia — Brás",
+            "Alertas/Observações": "HIPERTENSO / DIABÉTICO",
+            "Passou Enfermagem?": "Não", "Data Última Visita": "15/12/2026"
+          },
+          {
+            "ID": "PAC-004", "Nome": "RAIMUNDO NONATO MONTINEGRO", "Data de nascimento": "10/01/1963", "Idade": 63, "Sexo": "MASCULINO",
+            "CPF": "456.789.012-34", "Cartão Nacional de Saúde (CNS/SUS)": "700004567890123", "Nº Prontuário": "M2-1105",
+            "Nome da mãe": "FRANCISCA MONTINEGRO", "Telefone": "(11) 96082-8743", "Endereço": "Rua Miller — Brás, São Paulo",
+            "Alertas/Observações": "HIPERTENSO / DIABÉTICO: RISCO ALTO | VACINAS EM ATRASO",
+            "Passou Enfermagem?": "Sim", "Data Última Visita": "21/12/2026"
+          }
+        ],
+        relatorios: [
+          { "Data da Visita": "21/12/2026", "Nome do Paciente": "RAIMUNDO NONATO MONTINEGRO", "Tipo de Atendimento": "Consulta de Enfermagem", "Profissional": "Enf. Camila / ACS Maiko", "Passou em Enfermagem?": "Sim", "Relatório / Evolução": "Aferição de PA 140x90 mmHg, glicemia capilar 138 mg/dL. Orientado sobre adesão medicamentosa e agendado retorno médico." },
+          { "Data da Visita": "20/12/2026", "Nome do Paciente": "JAIRO PEREIRA DA SILVA", "Tipo de Atendimento": "Visita Domiciliar / ACS", "Profissional": "ACS Maiko", "Passou em Enfermagem?": "Sim", "Relatório / Evolução": "Dose supervisionada de tratamento para TB realizada sem intercorrências. Paciente bem orientado." }
+        ],
+        agendaMedica: [
+          { _rowIndex: 2, "Data Consulta": "23/12/2026", "Horário": "09:30", "Nome do Paciente": "JAIRO PEREIRA DA SILVA", "CNS/SUS": "700002345678901", "Telefone": "(11) 97654-3210", "Status": "AGENDADO", "Observações": "Avaliação mensal TB + renovação de receita" },
+          { _rowIndex: 3, "Data Consulta": "23/12/2026", "Horário": "10:15", "Nome do Paciente": "ANGELA MARIA DE OLIVEIRA", "CNS/SUS": "700001234567890", "Telefone": "(11) 98765-4321", "Status": "COMPARECEU", "Observações": "Solicitação de mamografia e atualização vacinal" }
+        ],
+        filaDentista: [
+          { "ID Fila": "D-01", "Data Solicitação": "19/12/2026", "Nome do Paciente": "CLAUDEIR DO CARMO PEDRA", "Prioridade": "Urgência (Dor)", "Status": "Aguardando", "Data Agendada": "", "Observações": "Dor intensa em molar inferior" },
+          { "ID Fila": "D-02", "Data Solicitação": "14/12/2026", "Nome do Paciente": "RAIMUNDO NONATO MONTINEGRO", "Prioridade": "Prioritário", "Status": "Agendado", "Data Agendada": "26/12/2026 14:00", "Observações": "Avaliação de prótese" }
+        ],
+        kpis: { totalCadastrados: 4, passaramEnfermagem: 3, filaDentistaAguardando: 1, consultasMedicasAgendadas: 1, conectadoDriveExterno: true }
+      };
+      META_M2 = {
+        situacaoPorId: {
+          "PAC-001": { situacao: "Cadastrado", microarea: "Microárea 2", ultimaAtualizacao: "22/12/2026 09:00" },
+          "PAC-002": { situacao: "Cadastrado", microarea: "Microárea 2", ultimaAtualizacao: "22/12/2026 09:00" },
+          "PAC-003": { situacao: "Eventual", microarea: "", ultimaAtualizacao: "22/12/2026 09:00" },
+          "PAC-004": { situacao: "Cadastrado", microarea: "Microárea 2", ultimaAtualizacao: "22/12/2026 09:00" }
+        },
+        situacaoPorNome: {},
+        arquivoMorto: [
+          { idArquivo: "ARQ-001", dataArquivamento: "10/12/2026", motivo: "Ausente na atualização Microárea 2", nome: "CARLOS EDUARDO MENDES", nascimento: "05/04/1978", telefone: "(11) 95555-1212", prontuario: "M2-0991", cpf: "555.666.777-88", cns: "700009988776655", qtdRelatorios: 3, qtdConsultas: 2, qtdDentista: 1 }
+        ],
+        chavesArquivadas: { ids: {}, cpfs: {}, cnss: {}, prontuarios: {}, nomes: {} },
+        resumo: { totalAtivos: 4, totalCadastrados: 3, totalEventuais: 1, totalArquivoMorto: 1, ultimaAtualizacao: "22/12/2026 09:00" }
+      };
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      aplicarMetadadosMicroarea2();
+      document.getElementById('statusConexao').innerHTML =
+        '<span class="pulse-dot inline-block"></span><span>Modo Demonstração Local (conectado automaticamente no Google Apps Script)</span>';
+      renderizarTudo();
+      mudarAba(abaAtual);
+    }
+
+    function carregarDados() {
+      if (!temAppsScript()) {
+        carregarDadosDemoLocal_();
+        return;
+      }
+
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+      var p1 = null, p2 = null, err1 = null, concluidos = 0;
+
+      function finalizar() {
+        concluidos++;
+        if (concluidos < 2) return;
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        if (err1) {
+          mostrarToast("Erro ao carregar dados: " + err1.message, 'erro');
+          return;
+        }
+        DADOS = p1 || DADOS;
+        if (p2) META_M2 = p2;
+        aplicarMetadadosMicroarea2();
+        document.getElementById('statusConexao').innerHTML = DADOS.kpis && DADOS.kpis.conectadoDriveExterno
+          ? '<span class="pulse-dot inline-block"></span><span>Conectado à Planilha Administrativa + Agenda Dr. Muniz (Google Drive)</span>'
+          : '<span class="pulse-dot inline-block"></span><span>Conectado à Planilha Integrada Restaura-me (Google Drive)</span>';
+        renderizarTudo();
+        mudarAba(abaAtual);
+      }
+
+      google.script.run
+        .withSuccessHandler(function (res) { p1 = res; finalizar(); })
+        .withFailureHandler(function (err) { err1 = err; finalizar(); })
+        .getDadosCompletos();
+
+      google.script.run
+        .withSuccessHandler(function (res) { p2 = res; finalizar(); })
+        .withFailureHandler(function () { finalizar(); })
+        .getDadosMicroarea2();
+    }
+
+    function aplicarMetadadosMicroarea2() {
+      var porId = (META_M2 && META_M2.situacaoPorId) || {};
+      var porNome = (META_M2 && META_M2.situacaoPorNome) || {};
+      var arq = (META_M2 && META_M2.chavesArquivadas) || { ids: {}, cpfs: {}, cnss: {}, prontuarios: {}, nomes: {} };
+      var listaBruta = Array.isArray(DADOS.cadastrados) ? DADOS.cadastrados : [];
+      var ativos = [];
+
+      listaBruta.forEach(function (p) {
+        var id = String(p["ID"] || "").trim();
+        var nomeKey = normNomeCli(p["Nome"]);
+        var pront = String(p["Nº Prontuário"] || "").trim();
+        var meta = porId[id] || porNome[nomeKey] || null;
+
+        var estaNoArquivo = Boolean(
+          (id && arq.ids && arq.ids[id]) ||
+          (chaveDocCli(p["CPF"]) && arq.cpfs && arq.cpfs[chaveDocCli(p["CPF"])]) ||
+          (chaveDocCli(p["Cartão Nacional de Saúde (CNS/SUS)"]) && arq.cnss && arq.cnss[chaveDocCli(p["Cartão Nacional de Saúde (CNS/SUS)"])]) ||
+          (nomeKey && arq.nomes && arq.nomes[nomeKey])
+        );
+        if (estaNoArquivo && !meta) return;
+
+        var situacao = (meta && meta.situacao) ? meta.situacao : (pront ? "Cadastrado" : "Eventual");
+        if (!pront && situacao !== "Cadastrado") situacao = "Eventual";
+        p._situacao = situacao;
+        p._microarea = (meta && meta.microarea) || (situacao === "Cadastrado" ? "Microárea 2" : "");
+        p._ultimaAtualizacao = (meta && meta.ultimaAtualizacao) || "";
+        ativos.push(p);
+      });
+
+      DADOS.cadastradosAtivos = ativos;
+    }
+
+    // ========================================================================
+    // RENDERIZAÇÃO GERAL
+    // ========================================================================
+    function renderBadgeSituacao(situacao) {
+      if (situacao === "Cadastrado") {
+        return '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-bold bg-[#0EA5A4]/15 text-[#0B8382] border border-[#0EA5A4]/30">● Cadastrado</span>';
+      }
+      return '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-200">◌ Eventual</span>';
+    }
+
+    function renderizarTudo() {
+      var ativos = DADOS.cadastradosAtivos || DADOS.cadastrados || [];
+      var totalCadastradosM2 = ativos.filter(function (p) { return p._situacao === "Cadastrado"; }).length;
+      var totalEventuais = ativos.filter(function (p) { return p._situacao !== "Cadastrado"; }).length;
+      var totalArquivo = (META_M2 && META_M2.arquivoMorto) ? META_M2.arquivoMorto.length : 0;
+      var relatorios = DADOS.relatorios || [];
+      var agendaMedica = DADOS.agendaMedica || [];
+      var filaDentista = DADOS.filaDentista || [];
+
+      var kpiCad = (DADOS.kpis && DADOS.kpis.totalCadastrados) || ativos.length;
+      var kpiEnf = (DADOS.kpis && DADOS.kpis.passaramEnfermagem) || 0;
+      var kpiDent = (DADOS.kpis && DADOS.kpis.filaDentistaAguardando) || 0;
+      var kpiMed = (DADOS.kpis && DADOS.kpis.consultasMedicasAgendadas) || 0;
+
+      document.getElementById('kpi-micro2-cadastrados').innerText = totalCadastradosM2;
+      document.getElementById('kpi-eventuais').innerText = totalEventuais;
+      document.getElementById('kpi-cadastrados').innerText = kpiCad;
+      document.getElementById('kpi-enfermagem').innerText = kpiEnf;
+      document.getElementById('kpi-dentista').innerText = kpiDent;
+      document.getElementById('kpi-medicas').innerText = kpiMed;
+      document.getElementById('kpi-arquivo-morto').innerText = totalArquivo;
+
+      // Badges nas abas
+      document.getElementById('badge-tab-pacientes').innerText = ativos.length;
+      document.getElementById('badge-tab-relatorios').innerText = relatorios.length;
+      document.getElementById('badge-tab-medico').innerText = agendaMedica.length;
+      document.getElementById('badge-tab-dentista').innerText = filaDentista.length;
+      document.getElementById('badge-tab-arquivo').innerText = totalArquivo;
+
+      // Métricas nos 3 cards fotográficos das Frentes de Atuação
+      document.getElementById('card-metric-abordagem').innerText = totalCadastradosM2 + ' cad. • ' + totalEventuais + ' event.';
+      document.getElementById('card-metric-enfermagem').innerText = relatorios.length + ' visita(s) • ' + kpiEnf + ' enf.';
+      document.getElementById('card-metric-clinico').innerText = kpiMed + ' méd. • ' + kpiDent + ' dent.';
+
+      // Resumos laterais das abas operacionais
+      document.getElementById('stat-rel-total').innerText = relatorios.length;
+      document.getElementById('stat-rel-enf').innerText = relatorios.filter(function (r) { return r["Passou em Enfermagem?"] === 'Sim'; }).length;
+
+      document.getElementById('stat-med-agendado').innerText = agendaMedica.filter(function (m) {
+        var u = String(m["Status"] || "").toUpperCase();
+        return !u || u === "AGENDADO" || u === "REAGENDADO";
+      }).length;
+      document.getElementById('stat-med-compareceu').innerText = agendaMedica.filter(function (m) {
+        var u = String(m["Status"] || "").toUpperCase();
+        return u === "COMPARECEU" || u === "ATENDIDO";
+      }).length;
+      document.getElementById('stat-med-faltou').innerText = agendaMedica.filter(function (m) {
+        return String(m["Status"] || "").toUpperCase() === "FALTOU";
+      }).length;
+
+      document.getElementById('count-pill-todos').innerText = ativos.length;
+      document.getElementById('count-pill-cadastrados').innerText = totalCadastradosM2;
+      document.getElementById('count-pill-eventuais').innerText = totalEventuais;
+
+      var ultAt = META_M2 && META_M2.resumo && META_M2.resumo.ultimaAtualizacao;
+      document.getElementById('infoUltimaAtualizacaoBase').innerText = ultAt
+        ? "Última atualização da base Microárea 2: " + ultAt
+        : "Última atualização da base Microárea 2: ainda não importada nesta planilha";
+
+      var comAlertas = ativos.filter(function (p) { return temAlertaPrioritario(p["Alertas/Observações"]); });
+      document.getElementById('qtdAlertasPainel').innerText = comAlertas.length + " paciente(s)";
+      document.getElementById('listaAlertasPainel').innerHTML = comAlertas.length
+        ? comAlertas.map(function (p) {
+            return '<div class="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200/90 flex flex-col md:flex-row md:justify-between gap-3 transition hover:border-amber-300">' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="font-bold text-[#0B2545]">' + escHtml(p["Nome"]) + '</span>' +
+                  '<span class="text-xs text-slate-500">(' + escHtml(p["Idade"] || "-") + ' anos)</span>' +
+                  renderBadgeSituacao(p._situacao) +
+                '</div>' +
+                '<p class="text-xs text-amber-950 mt-1.5 leading-relaxed">' + escHtml(p["Alertas/Observações"]) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0 self-start">' +
+                '<button type="button" onclick="abrirHistoricoPaciente(\'' + escJsArg(p["ID"]) + '\', \'' + escJsArg(p["Nome"]) + '\')" class="text-xs bg-white border border-slate-300 text-[#0B2545] px-2.5 py-1.5 rounded-lg font-semibold hover:bg-slate-50 transition">Histórico</button>' +
+                '<button type="button" onclick="abrirModalPaciente(\'' + escJsArg(p["ID"]) + '\')" class="text-xs bg-white border border-amber-300 text-amber-900 px-2.5 py-1.5 rounded-lg font-semibold hover:bg-amber-100 transition">Ver / Editar</button>' +
+              '</div>' +
+            '</div>';
+          }).join('')
+        : '<p class="text-xs text-slate-500 py-3">Nenhum alerta clínico prioritário registrado nos pacientes ativos.</p>';
+
+      var optionsPac = ativos.length
+        ? ativos.map(function (p) {
+            var tag = p._situacao === "Cadastrado" ? "M2" : "Eventual";
+            return '<option value="' + escHtml(p["ID"]) + '">' + escHtml(p["Nome"]) + ' [' + tag + '] (' + escHtml(p["Cartão Nacional de Saúde (CNS/SUS)"] || "Sem CNS") + ')</option>';
+          }).join('')
+        : '<option value="">Nenhum paciente ativo cadastrado</option>';
+      document.getElementById('rel-paciente').innerHTML = optionsPac;
+      document.getElementById('med-paciente').innerHTML = optionsPac;
+      document.getElementById('dent-paciente').innerHTML = optionsPac;
+
+      filtrarPacientes();
+      renderizarRelatorios();
+      renderizarAgendaMedica();
+      renderizarFilaDentista();
+      renderizarArquivoMorto();
+    }
+
+    function definirFiltroSituacao(sit) {
+      filtroSituacaoAtual = sit;
+      ['todos', 'Cadastrado', 'Eventual'].forEach(function (k) {
+        var el = document.getElementById('pill-' + k);
+        if (el) el.classList.remove('pill-active', 'pill-active-teal', 'pill-active-amber');
+      });
+      var alvo = document.getElementById('pill-' + sit);
+      if (alvo) {
+        if (sit === 'Cadastrado') alvo.classList.add('pill-active-teal');
+        else if (sit === 'Eventual') alvo.classList.add('pill-active-amber');
+        else alvo.classList.add('pill-active');
+      }
+      filtrarPacientes();
+    }
+
+    function limparFiltrosPacientes() {
+      document.getElementById('buscaPaciente').value = '';
+      document.getElementById('filtroEnfermagem').value = 'todos';
+      document.getElementById('filtroApenasAlertas').checked = false;
+      definirFiltroSituacao('todos');
+    }
+
+    function filtrarPacientes() {
+      var q = (document.getElementById('buscaPaciente').value || "").toLowerCase().trim();
+      var fEnf = document.getElementById('filtroEnfermagem').value;
+      var apenasAlertas = document.getElementById('filtroApenasAlertas').checked;
+      var ativos = DADOS.cadastradosAtivos || DADOS.cadastrados || [];
+
+      var filtrados = ativos.filter(function (p) {
+        var texto = [p["Nome"], p["CPF"], p["Cartão Nacional de Saúde (CNS/SUS)"], p["Nº Prontuário"], p["Endereço"], p["Nome da mãe"], p["Alertas/Observações"]].join(" ").toLowerCase();
+        var matchBusca = !q || texto.indexOf(q) >= 0;
+        var matchEnf = fEnf === "todos" || (p["Passou Enfermagem?"] || "Não") === fEnf;
+        var matchSit = filtroSituacaoAtual === "todos" || p._situacao === filtroSituacaoAtual;
+        var matchAl = !apenasAlertas || temAlertaPrioritario(p["Alertas/Observações"]);
+        return matchBusca && matchEnf && matchSit && matchAl;
+      });
+
+      pacientesFiltradosCache = filtrados;
+      var temFiltroAtivo = Boolean(q || fEnf !== 'todos' || filtroSituacaoAtual !== 'todos' || apenasAlertas);
+      document.getElementById('contadorFiltroPacientes').innerText =
+        'Exibindo ' + filtrados.length + ' de ' + ativos.length + ' paciente(s) ativos';
+      document.getElementById('btnLimparFiltrosPac').classList.toggle('hidden', !temFiltroAtivo);
+
+      if (!filtrados.length) {
+        document.getElementById('gridPacientes').innerHTML =
+          '<div class="md:col-span-2 panel-surface p-10 text-center text-slate-500 text-sm">Nenhum paciente encontrado com os filtros selecionados.</div>';
+        return;
+      }
+
+      document.getElementById('gridPacientes').innerHTML = filtrados.map(function (p) {
+        var alerta = p["Alertas/Observações"] || "";
+        var temRisco = alerta.toUpperCase().indexOf("TUBERCULOSE") >= 0 || alerta.toUpperCase().indexOf("ALTO RISCO") >= 0;
+        var pront = String(p["Nº Prontuário"] || "").trim();
+        var enfClass = p["Passou Enfermagem?"] === 'Sim' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        var cardBorder = temRisco ? 'border-[#C81E25]/55 ring-1 ring-[#C81E25]/15' : 'border-slate-200';
+
+        return '<div class="bg-white p-4 rounded-2xl border ' + cardBorder + ' shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3">' +
+          '<div>' +
+            '<div class="flex justify-between items-start gap-2">' +
+              '<div class="min-w-0">' +
+                '<h3 class="font-bold text-[#0B2545] text-sm leading-snug">' + escHtml(p["Nome"]) + '</h3>' +
+                '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' +
+                  renderBadgeSituacao(p._situacao) +
+                  (p._microarea ? '<span class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#0B2545]/10 text-[#0B2545]">' + escHtml(p._microarea) + '</span>' : '') +
+                  (pront ? '<span class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700">Pront: ' + escHtml(pront) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<span class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold shrink-0 ' + enfClass + '">Enf: ' + escHtml(p["Passou Enfermagem?"] || "Não") + '</span>' +
+            '</div>' +
+            '<div class="mt-2.5 space-y-0.5 text-xs text-slate-600">' +
+              '<p>Nasc: <strong>' + escHtml(p["Data de nascimento"] || "-") + '</strong> (' + escHtml(p["Idade"] || "-") + ' anos) • CPF: <strong>' + escHtml(p["CPF"] || "-") + '</strong></p>' +
+              '<p>CNS/SUS: <strong>' + escHtml(p["Cartão Nacional de Saúde (CNS/SUS)"] || "-") + '</strong> • Tel: ' + escHtml(p["Telefone"] || "-") + '</p>' +
+              '<p class="truncate" title="' + escHtml(p["Endereço"] || "-") + '">End: ' + escHtml(p["Endereço"] || "-") + '</p>' +
+            '</div>' +
+            (alerta ? '<div class="mt-2.5 p-2.5 rounded-xl bg-amber-50 text-amber-950 text-xs border border-amber-200/80 leading-relaxed">' + escHtml(alerta) + '</div>' : '') +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-100">' +
+            '<button type="button" onclick="abrirModalPaciente(\'' + escJsArg(p["ID"]) + '\')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1.5 rounded-lg font-semibold transition">Editar</button>' +
+            '<button type="button" onclick="abrirHistoricoPaciente(\'' + escJsArg(p["ID"]) + '\', \'' + escJsArg(p["Nome"]) + '\')" class="text-xs bg-[#0B2545]/10 text-[#0B2545] hover:bg-[#0B2545]/20 px-2.5 py-1.5 rounded-lg font-semibold transition">Histórico</button>' +
+            '<button type="button" onclick="atalhoRelatorio(\'' + escJsArg(p["ID"]) + '\')" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg font-semibold transition">Relatório</button>' +
+            '<button type="button" onclick="atalhoMedico(\'' + escJsArg(p["ID"]) + '\')" class="text-xs bg-[#0EA5A4]/15 text-[#0B8382] hover:bg-[#0EA5A4]/25 px-2.5 py-1.5 rounded-lg font-semibold transition">Médico</button>' +
+            '<button type="button" onclick="atalhoDentista(\'' + escJsArg(p["ID"]) + '\')" class="text-xs bg-purple-50 text-purple-700 hover:bg-purple-100 px-2.5 py-1.5 rounded-lg font-semibold transition">Dentista</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function exportarPacientesCSV() {
+      var lista = pacientesFiltradosCache && pacientesFiltradosCache.length
+        ? pacientesFiltradosCache
+        : (DADOS.cadastradosAtivos || DADOS.cadastrados || []);
+      if (!lista.length) {
+        mostrarToast("Não há pacientes na visualização atual para exportar.", 'erro');
+        return;
+      }
+      var colunas = [
+        "ID", "Nome", "Situação Cadastro", "Microárea", "Nº Prontuário",
+        "Data de nascimento", "Idade", "Sexo", "CPF",
+        "Cartão Nacional de Saúde (CNS/SUS)", "Nome da mãe", "Telefone",
+        "Endereço", "Passou Enfermagem?", "Data Última Visita", "Alertas/Observações"
+      ];
+      function csvCell(v) {
+        var s = String(v == null ? "" : v).replace(/"/g, '""');
+        return '"' + s + '"';
+      }
+      var linhas = [colunas.map(csvCell).join(';')];
+      lista.forEach(function (p) {
+        linhas.push([
+          p["ID"], p["Nome"], p._situacao || "", p._microarea || "", p["Nº Prontuário"],
+          p["Data de nascimento"], p["Idade"], p["Sexo"], p["CPF"],
+          p["Cartão Nacional de Saúde (CNS/SUS)"], p["Nome da mãe"], p["Telefone"],
+          p["Endereço"], p["Passou Enfermagem?"], p["Data Última Visita"], p["Alertas/Observações"]
+        ].map(csvCell).join(';'));
+      });
+      var blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var hoje = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = "restaura-me-microarea2-pacientes-" + hoje + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      mostrarToast("CSV exportado com " + lista.length + " paciente(s).");
+    }
+
+    function renderizarRelatorios() {
+      var q = ((document.getElementById('buscaRelatorios') && document.getElementById('buscaRelatorios').value) || "").toLowerCase().trim();
+      var lista = (DADOS.relatorios || []).filter(function (r) {
+        if (!q) return true;
+        return [r["Data da Visita"], r["Nome do Paciente"], r["Tipo de Atendimento"], r["Profissional"], r["Relatório / Evolução"]].join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+      document.getElementById('tabelaRelatorios').innerHTML = lista.length
+        ? lista.map(function (r) {
+            var enfCls = r["Passou em Enfermagem?"] === 'Sim' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+            return '<tr class="hover:bg-slate-50/80 transition">' +
+              '<td class="p-3 whitespace-nowrap font-medium text-slate-700">' + escHtml(r["Data da Visita"]) + '</td>' +
+              '<td class="p-3 font-semibold text-[#0B2545]">' + escHtml(r["Nome do Paciente"]) + '</td>' +
+              '<td class="p-3 text-xs text-slate-700">' + escHtml(r["Tipo de Atendimento"]) + '</td>' +
+              '<td class="p-3 text-xs text-slate-700">' + escHtml(r["Profissional"]) + '</td>' +
+              '<td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + enfCls + '">' + escHtml(r["Passou em Enfermagem?"]) + '</span></td>' +
+              '<td class="p-3 text-xs text-slate-600 leading-relaxed">' + escHtml(r["Relatório / Evolução"]) + '</td>' +
+            '</tr>';
+          }).join('')
+        : '<tr><td colspan="6" class="p-8 text-center text-xs text-slate-500">Nenhum relatório encontrado.</td></tr>';
+    }
+
+    function corStatusAg(s) {
+      var u = String(s || "").toUpperCase();
+      if (u === "ATENDIDO" || u === "COMPARECEU") return "bg-emerald-100 text-emerald-800";
+      if (u === "FALTOU") return "bg-rose-100 text-rose-800";
+      if (u === "CANCELADO") return "bg-slate-200 text-slate-700";
+      if (u === "REAGENDADO") return "bg-purple-100 text-purple-800";
+      return "bg-sky-100 text-sky-800";
+    }
+
+    function definirFiltroMedico(st) {
+      filtroMedicoStatus = st;
+      ['todos', 'AGENDADO', 'COMPARECEU', 'FALTOU'].forEach(function (k) {
+        var el = document.getElementById('fmed-' + k);
+        if (el) el.classList.remove('pill-active', 'pill-active-teal', 'pill-active-crimson');
+      });
+      var alvo = document.getElementById('fmed-' + st);
+      if (alvo) {
+        if (st === 'COMPARECEU') alvo.classList.add('pill-active-teal');
+        else if (st === 'FALTOU') alvo.classList.add('pill-active-crimson');
+        else alvo.classList.add('pill-active');
+      }
+      renderizarAgendaMedica();
+    }
+
+    function renderizarAgendaMedica() {
+      var q = ((document.getElementById('buscaMedico') && document.getElementById('buscaMedico').value) || "").toLowerCase().trim();
+      var lista = (DADOS.agendaMedica || []).filter(function (m) {
+        var st = String(m["Status"] || "AGENDADO").toUpperCase();
+        var matchSt = filtroMedicoStatus === 'todos' ||
+          (filtroMedicoStatus === 'COMPARECEU' ? (st === 'COMPARECEU' || st === 'ATENDIDO') : st === filtroMedicoStatus);
+        var matchQ = !q || [m["Nome do Paciente"], m["CNS/SUS"], m["Telefone"], m["Observações"], m["Data Consulta"]].join(" ").toLowerCase().indexOf(q) >= 0;
+        return matchSt && matchQ;
+      });
+      document.getElementById('tabelaAgendaMedica').innerHTML = lista.length
+        ? lista.map(function (m) {
+            var attrs = 'data-linha="' + escHtml(m._rowIndex) + '" data-paciente="' + escHtml(m["Nome do Paciente"]) +
+              '" data-data="' + escHtml(m["Data Consulta"]) + '" data-horario="' + escHtml(m["Horário"]) + '"';
+            return '<tr class="hover:bg-slate-50/80 transition">' +
+              '<td class="p-3 whitespace-nowrap font-medium text-slate-700">' + escHtml(m["Data Consulta"]) + ' às ' + escHtml(m["Horário"]) + '</td>' +
+              '<td class="p-3 font-semibold text-[#0B2545]">' + escHtml(m["Nome do Paciente"]) + '</td>' +
+              '<td class="p-3 text-xs text-slate-600">' + escHtml(m["CNS/SUS"] || "-") + '</td>' +
+              '<td class="p-3 text-xs text-slate-600">' + escHtml(m["Telefone"] || "-") + '</td>' +
+              '<td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + corStatusAg(m["Status"]) + '">' + escHtml(m["Status"] || "-") + '</span></td>' +
+              '<td class="p-3 text-xs text-slate-600">' + escHtml(m["Observações"] || "-") + '</td>' +
+              '<td class="p-3"><div class="flex gap-1">' +
+                '<button type="button" ' + attrs + ' onclick="mudarStatusConsulta(this, \'COMPARECEU\')" class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-semibold hover:bg-emerald-100 transition">Compareceu</button>' +
+                '<button type="button" ' + attrs + ' onclick="mudarStatusConsulta(this, \'FALTOU\')" class="text-xs bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg font-semibold hover:bg-rose-100 transition">Faltou</button>' +
+                '<button type="button" ' + attrs + ' onclick="mudarStatusConsulta(this, \'AGENDADO\')" title="Voltar para Agendado" class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-lg hover:bg-slate-200 transition">↺</button>' +
+              '</div></td>' +
+            '</tr>';
+          }).join('')
+        : '<tr><td colspan="7" class="p-8 text-center text-xs text-slate-500">Nenhuma consulta médica encontrada.</td></tr>';
+    }
+
+    function definirFiltroDentista(st) {
+      filtroDentistaStatus = st;
+      ['todos', 'Aguardando', 'Agendado', 'Atendido'].forEach(function (k) {
+        var el = document.getElementById('fdent-' + k);
+        if (el) el.classList.remove('pill-active', 'pill-active-teal', 'pill-active-amber');
+      });
+      var alvo = document.getElementById('fdent-' + st);
+      if (alvo) {
+        if (st === 'Aguardando') alvo.classList.add('pill-active-amber');
+        else if (st === 'Atendido') alvo.classList.add('pill-active-teal');
+        else alvo.classList.add('pill-active');
+      }
+      renderizarFilaDentista();
+    }
+
+    function renderizarFilaDentista() {
+      var q = ((document.getElementById('buscaDentista') && document.getElementById('buscaDentista').value) || "").toLowerCase().trim();
+      var lista = (DADOS.filaDentista || []).filter(function (d) {
+        var matchSt = filtroDentistaStatus === 'todos' || d["Status"] === filtroDentistaStatus;
+        var matchQ = !q || [d["Nome do Paciente"], d["Prioridade"], d["Observações"], d["Status"]].join(" ").toLowerCase().indexOf(q) >= 0;
+        return matchSt && matchQ;
+      });
+      document.getElementById('tabelaDentista').innerHTML = lista.length
+        ? lista.map(function (d) {
+            var corStatus = d["Status"] === "Aguardando" ? "bg-amber-100 text-amber-800"
+              : d["Status"] === "Agendado" ? "bg-purple-100 text-purple-800"
+              : "bg-emerald-100 text-emerald-800";
+            var prio = String(d["Prioridade"] || "Normal");
+            var prioCls = prio.indexOf("Urgência") >= 0
+              ? "bg-rose-100 text-[#C81E25]"
+              : prio.indexOf("Prioritário") >= 0
+                ? "bg-amber-100 text-amber-800"
+                : "bg-slate-100 text-slate-700";
+            return '<tr class="hover:bg-slate-50/80 transition">' +
+              '<td class="p-3 text-xs whitespace-nowrap text-slate-600">' + escHtml(d["Data Solicitação"]) + '</td>' +
+              '<td class="p-3 font-semibold text-[#0B2545]">' + escHtml(d["Nome do Paciente"]) + '<br><span class="text-xs font-normal text-slate-400">' + escHtml(d["Observações"] || "") + '</span></td>' +
+              '<td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + prioCls + '">' + escHtml(prio) + '</span></td>' +
+              '<td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + corStatus + '">' + escHtml(d["Status"]) + '</span></td>' +
+              '<td class="p-3 text-xs text-slate-600">' + escHtml(d["Data Agendada"] || "-") + '</td>' +
+              '<td class="p-3"><div class="flex gap-1">' +
+                '<button type="button" onclick="mudarStatusDentista(\'' + escJsArg(d["ID Fila"]) + '\', \'Agendado\')" class="text-xs bg-purple-50 text-purple-700 px-2.5 py-1 rounded-lg font-semibold hover:bg-purple-100 transition">Agendar</button>' +
+                '<button type="button" onclick="mudarStatusDentista(\'' + escJsArg(d["ID Fila"]) + '\', \'Atendido\')" class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-semibold hover:bg-emerald-100 transition">Atendido</button>' +
+              '</div></td>' +
+            '</tr>';
+          }).join('')
+        : '<tr><td colspan="6" class="p-8 text-center text-xs text-slate-500">Nenhum paciente encontrado na fila de espera do dentista.</td></tr>';
+    }
+
+    function renderizarArquivoMorto() {
+      var q = (document.getElementById('buscaArquivoMorto').value || "").toLowerCase().trim();
+      var lista = (META_M2 && META_M2.arquivoMorto) || [];
+      var filtrados = lista.filter(function (a) {
+        if (!q) return true;
+        return [a.nome, a.cpf, a.cns, a.prontuario, a.motivo].join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+
+      document.getElementById('tabelaArquivoMorto').innerHTML = filtrados.length
+        ? filtrados.map(function (a) {
+            return '<tr class="hover:bg-slate-50/80 transition">' +
+              '<td class="p-3 text-xs whitespace-nowrap">' +
+                '<div class="font-semibold text-slate-700">' + escHtml(a.dataArquivamento || "-") + '</div>' +
+                '<div class="text-[11px] text-slate-400 max-w-[200px] truncate" title="' + escHtml(a.motivo) + '">' + escHtml(a.motivo) + '</div>' +
+              '</td>' +
+              '<td class="p-3">' +
+                '<div class="font-bold text-[#0B2545]">' + escHtml(a.nome) + '</div>' +
+                '<div class="text-xs text-slate-500">Nasc: ' + escHtml(a.nascimento || "-") + ' • Tel: ' + escHtml(a.telefone || "-") + '</div>' +
+              '</td>' +
+              '<td class="p-3 text-xs text-slate-600">' +
+                '<div><strong>Pront:</strong> ' + escHtml(a.prontuario || "-") + '</div>' +
+                '<div><strong>CPF:</strong> ' + escHtml(a.cpf || "-") + ' | <strong>CNS:</strong> ' + escHtml(a.cns || "-") + '</div>' +
+              '</td>' +
+              '<td class="p-3 text-xs"><div class="flex flex-wrap gap-1">' +
+                '<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">' + a.qtdRelatorios + ' visita(s)</span>' +
+                '<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-semibold">' + a.qtdConsultas + ' consulta(s)</span>' +
+                '<span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 font-semibold">' + a.qtdDentista + ' dentista</span>' +
+              '</div></td>' +
+              '<td class="p-3"><div class="flex flex-wrap gap-1.5">' +
+                '<button type="button" onclick="abrirHistoricoPaciente(\'' + escJsArg(a.idArquivo) + '\', \'' + escJsArg(a.nome) + '\')" class="text-xs bg-[#0B2545] text-white px-2.5 py-1.5 rounded-lg font-semibold hover:bg-[#153864] transition">Ver Histórico</button>' +
+                '<button type="button" onclick="confirmarRestaurarArquivo(\'' + escJsArg(a.idArquivo) + '\', \'' + escJsArg(a.nome) + '\')" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg font-semibold hover:bg-emerald-100 transition">Restaurar</button>' +
+              '</div></td>' +
+            '</tr>';
+          }).join('')
+        : '<tr><td colspan="5" class="p-8 text-center text-xs text-slate-500">Nenhum registro no Arquivo Morto.</td></tr>';
+    }
+
+    // ========================================================================
+    // AÇÕES E ATALHOS ORIGINAIS (13 CONTRATOS google.script.run PRESERVADOS)
+    // ========================================================================
+    function atalhoRelatorio(id) { document.getElementById('rel-paciente').value = id; mudarAba('relatorios'); }
+    function atalhoMedico(id) { document.getElementById('med-paciente').value = id; mudarAba('medico'); }
+    function atalhoDentista(id) { document.getElementById('dent-paciente').value = id; mudarAba('dentista'); }
+
+    function abrirModalPaciente(id) {
+      document.getElementById('modalPaciente').classList.remove('hidden');
+      var ativos = DADOS.cadastradosAtivos || DADOS.cadastrados || [];
+      if (id) {
+        var p = ativos.find(function (x) { return x["ID"] === id; }) || (DADOS.cadastrados || []).find(function (x) { return x["ID"] === id; });
+        if (!p) return;
+        document.getElementById('modalTitulo').innerText = "Editar Paciente";
+        document.getElementById('pac-id').value = p["ID"] || "";
+        document.getElementById('pac-nome').value = p["Nome"] || "";
+        document.getElementById('pac-nasc').value = p["Data de nascimento"] || "";
+        document.getElementById('pac-idade').value = p["Idade"] || "";
+        document.getElementById('pac-sexo').value = p["Sexo"] || "MASCULINO";
+        document.getElementById('pac-cpf').value = p["CPF"] || "";
+        document.getElementById('pac-cns').value = p["Cartão Nacional de Saúde (CNS/SUS)"] || "";
+        document.getElementById('pac-prontuario').value = p["Nº Prontuário"] || "";
+        document.getElementById('pac-mae').value = p["Nome da mãe"] || "";
+        document.getElementById('pac-tel').value = p["Telefone"] || "";
+        document.getElementById('pac-end').value = p["Endereço"] || "";
+        document.getElementById('pac-alertas').value = p["Alertas/Observações"] || "";
+        document.getElementById('pac-enf').value = p["Passou Enfermagem?"] || "Não";
+      } else {
+        document.getElementById('modalTitulo').innerText = "Novo Paciente";
+        document.getElementById('pac-id').value = "";
+        document.querySelectorAll('#modalPaciente input, #modalPaciente textarea').forEach(function (el) {
+          if (el.type !== 'hidden') el.value = "";
+        });
+        document.getElementById('pac-enf').value = "Não";
+      }
+    }
+
+    function fecharModalPaciente() {
+      document.getElementById('modalPaciente').classList.add('hidden');
+    }
+
+    function salvarPacienteForm(e) {
+      e.preventDefault();
+      var g = function (id) { return document.getElementById(id).value; };
+      var obj = {
+        id: g('pac-id'),
+        nome: g('pac-nome'),
+        nascimento: g('pac-nasc'),
+        idade: g('pac-idade'),
+        sexo: g('pac-sexo'),
+        cpf: g('pac-cpf'),
+        cns: g('pac-cns'),
+        prontuario: g('pac-prontuario'),
+        mae: g('pac-mae'),
+        telefone: g('pac-tel'),
+        endereco: g('pac-end'),
+        alertas: g('pac-alertas'),
+        passouEnfermagem: g('pac-enf')
+      };
+      fecharModalPaciente();
+      if (!temAppsScript()) {
+        mostrarToast("Pré-visualização local: no Google Apps Script este cadastro é gravado na planilha.");
+        return;
+      }
+      mostrarToast("Salvando cadastro...");
+      google.script.run
+        .withSuccessHandler(function (r) {
+          var msg = (r && r.mensagem) ? r.mensagem : "Cadastro salvo!";
+          google.script.run
+            .withSuccessHandler(function () { mostrarToast(msg); carregarDados(); })
+            .withFailureHandler(function () { mostrarToast(msg); carregarDados(); })
+            .sincronizarSituacaoPaciente(obj.id || obj.nome, obj.prontuario);
+        })
+        .withFailureHandler(function (err) { mostrarToast("Erro ao salvar: " + err.message, 'erro'); })
+        .salvarPaciente(obj);
+    }
+
+    function enviarRelatorio(e) {
+      e.preventDefault();
+      var idPac = document.getElementById('rel-paciente').value;
+      var ativos = DADOS.cadastradosAtivos || DADOS.cadastrados || [];
+      var pac = ativos.find(function (p) { return p["ID"] === idPac; });
+      if (!pac) return mostrarToast("Selecione um paciente válido.", 'erro');
+      var dataPartes = document.getElementById('rel-data').value.split('-');
+      var dataBR = dataPartes[2] + "/" + dataPartes[1] + "/" + dataPartes[0];
+
+      var rel = {
+        idPaciente: idPac,
+        nomePaciente: pac["Nome"],
+        dataVisita: dataBR,
+        tipoAtendimento: document.getElementById('rel-tipo').value,
+        profissional: document.getElementById('rel-profissional').value,
+        passouEnfermagem: document.getElementById('rel-enfermagem').checked ? "Sim" : "Não",
+        textoRelatorio: document.getElementById('rel-texto').value
+      };
+      if (!temAppsScript()) {
+        mostrarToast("Pré-visualização local: relatório validado (grava na planilha quando implantado).");
+        return;
+      }
+      mostrarToast("Salvando relatório...");
+      google.script.run
+        .withSuccessHandler(function (r) {
+          document.getElementById('rel-texto').value = "";
+          mostrarToast(r.mensagem);
+          carregarDados();
+        })
+        .withFailureHandler(function (err) { mostrarToast("Erro ao salvar relatório: " + err.message, 'erro'); })
+        .salvarRelatorioVisita(rel);
+    }
+
+    function enviarAgendaMedica(e) {
+      e.preventDefault();
+      var idPac = document.getElementById('med-paciente').value;
+      var ativos = DADOS.cadastradosAtivos || DADOS.cadastrados || [];
+      var pac = ativos.find(function (p) { return p["ID"] === idPac; });
+      if (!pac) return mostrarToast("Selecione um paciente válido.", 'erro');
+      var dataPartes = document.getElementById('med-data').value.split('-');
+      var ag = {
+        nomePaciente: pac["Nome"],
+        cns: pac["Cartão Nacional de Saúde (CNS/SUS)"],
+        telefone: pac["Telefone"],
+        data: dataPartes[2] + "/" + dataPartes[1] + "/" + dataPartes[0],
+        horario: document.getElementById('med-hora').value,
+        observacoes: document.getElementById('med-obs').value
+      };
+      if (!temAppsScript()) {
+        mostrarToast("Pré-visualização local: consulta validada para a agenda do Dr. Muniz.");
+        return;
+      }
+      mostrarToast("Agendando consulta...");
+      google.script.run
+        .withSuccessHandler(function (r) {
+          document.getElementById('med-obs').value = "";
+          mostrarToast(r.mensagem);
+          carregarDados();
+        })
+        .withFailureHandler(function (err) { mostrarToast("Erro ao agendar: " + err.message, 'erro'); })
+        .agendarConsultaMedica(ag);
+    }
+
+    function enviarFilaDentista(e) {
+      e.preventDefault();
+      var idPac = document.getElementById('dent-paciente').value;
+      var ativos = DADOS.cadastradosAtivos || DADOS.cadastrados || [];
+      var pac = ativos.find(function (p) { return p["ID"] === idPac; });
+      if (!pac) return mostrarToast("Selecione um paciente válido.", 'erro');
+      var item = {
+        nomePaciente: pac["Nome"],
+        cns: pac["Cartão Nacional de Saúde (CNS/SUS)"],
+        telefone: pac["Telefone"],
+        prioridade: document.getElementById('dent-prioridade').value,
+        observacoes: document.getElementById('dent-obs').value
+      };
+      if (!temAppsScript()) {
+        mostrarToast("Pré-visualização local: paciente pronto para inclusão na fila do dentista.");
+        return;
+      }
+      mostrarToast("Adicionando à fila...");
+      google.script.run
+        .withSuccessHandler(function (r) {
+          document.getElementById('dent-obs').value = "";
+          mostrarToast(r.mensagem);
+          carregarDados();
+        })
+        .withFailureHandler(function (err) { mostrarToast("Erro na fila: " + err.message, 'erro'); })
+        .adicionarFilaDentista(item);
+    }
+
+    function executarStatusDentista_(idFila, novoStatus, dataAgendada) {
+      if (!temAppsScript()) {
+        mostrarToast("Pré-visualização local: status da fila atualizado para " + novoStatus + ".");
+        return;
+      }
+      mostrarToast("Atualizando fila...");
+      google.script.run
+        .withSuccessHandler(function (r) { mostrarToast(r.mensagem); carregarDados(); })
+        .withFailureHandler(function (err) { mostrarToast("Erro: " + err.message, 'erro'); })
+        .atualizarStatusDentista(idFila, novoStatus, dataAgendada);
+    }
+
+    function mudarStatusDentista(idFila, novoStatus) {
+      if (novoStatus === "Agendado") {
+        abrirModalAcao({
+          titulo: "Agendar Consulta Odontológica",
+          descricao: "Informe a data e o horário agendados para este paciente na fila do dentista.",
+          comCampo: true,
+          campoLabel: "Data e Hora Agendada",
+          campoPlaceholder: "Ex: 25/12/2026 14:00",
+          textoConfirmar: "Salvar Agendamento",
+          onConfirm: function (dataAgendada) {
+            executarStatusDentista_(idFila, novoStatus, dataAgendada || "");
+          }
+        });
+        return;
+      }
+      executarStatusDentista_(idFila, novoStatus, "");
+    }
+
+    function executarStatusConsulta_(btn, chave, novoStatus, obs) {
+      if (!temAppsScript()) {
+        mostrarToast("Pré-visualização local: consulta marcada como " + novoStatus + ".");
+        return;
+      }
+      if (btn && btn.parentNode) {
+        btn.parentNode.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      }
+      mostrarToast("Atualizando na planilha...");
+      google.script.run
+        .withSuccessHandler(function (r) { mostrarToast(r.mensagem); carregarDados(); })
+        .withFailureHandler(function (e) { mostrarToast("Erro: " + e.message, 'erro'); carregarDados(); })
+        .atualizarStatusConsulta(chave, novoStatus, obs);
+    }
+
+    function mudarStatusConsulta(btn, novoStatus) {
+      var chave = {
+        linha: Number(btn.getAttribute('data-linha')),
+        paciente: btn.getAttribute('data-paciente'),
+        data: btn.getAttribute('data-data'),
+        horario: btn.getAttribute('data-horario')
+      };
+      if (novoStatus === 'FALTOU') {
+        abrirModalAcao({
+          titulo: "Registrar Falta na Consulta",
+          descricao: "Paciente: " + (chave.paciente || "-") + " (" + (chave.data || "") + " " + (chave.horario || "") + ").",
+          comCampo: true,
+          campoLabel: "Motivo da falta (opcional)",
+          campoPlaceholder: "Ex: Não localizado na abordagem, reagendado...",
+          textoConfirmar: "Confirmar Falta",
+          corBtn: "crimson",
+          onConfirm: function (obs) {
+            executarStatusConsulta_(btn, chave, novoStatus, obs || "");
+          }
+        });
+        return;
+      }
+      executarStatusConsulta_(btn, chave, novoStatus, "");
+    }
+
+    // ========================================================================
+    // IMPORTAÇÃO MICROÁREA 2 (EXCEL/CSV VIA SHEETJS OU GOOGLE SHEETS)
+    // ========================================================================
+    function configurarDropzoneExcel() {
+      var dz = document.getElementById('dropzoneExcel');
+      if (!dz) return;
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('dragover'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('dragover'); });
+      });
+      dz.addEventListener('drop', function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) processarArquivoSelecionado(f);
+      });
+    }
+
+    function abrirModalImportacao() {
+      previewPronto = false;
+      document.getElementById('btnConfirmarImportacao').disabled = true;
+      document.getElementById('resultadoPreviewImportacao').classList.add('hidden');
+      document.getElementById('loadingImportacao').classList.add('hidden');
+      document.getElementById('modalImportacao').classList.remove('hidden');
+    }
+
+    function fecharModalImportacao() {
+      document.getElementById('modalImportacao').classList.add('hidden');
+    }
+
+    function mudarModoImportacao(modo) {
+      modoImportacao = modo;
+      previewPronto = false;
+      document.getElementById('btnConfirmarImportacao').disabled = true;
+      document.getElementById('resultadoPreviewImportacao').classList.add('hidden');
+
+      var bExcel = document.getElementById('tab-imp-excel');
+      var bSheets = document.getElementById('tab-imp-sheets');
+      if (modo === 'excel') {
+        bExcel.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-[#0B2545] text-white transition";
+        bSheets.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#0B2545] transition";
+        document.getElementById('painel-imp-excel').classList.remove('hidden');
+        document.getElementById('painel-imp-sheets').classList.add('hidden');
+      } else {
+        bSheets.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-[#0B2545] text-white transition";
+        bExcel.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#0B2545] transition";
+        document.getElementById('painel-imp-sheets').classList.remove('hidden');
+        document.getElementById('painel-imp-excel').classList.add('hidden');
+      }
+    }
+
+    function processarArquivoSelecionado(file) {
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        mostrarToast("Biblioteca de leitura Excel ainda carregando. Aguarde 2 segundos e tente novamente.", 'erro');
+        return;
+      }
+      nomeArquivoExcel = file.name;
+      previewPronto = false;
+      document.getElementById('btnConfirmarImportacao').disabled = true;
+      document.getElementById('resultadoPreviewImportacao').classList.add('hidden');
+      document.getElementById('nomeArquivoSelecionado').innerText = "Lendo arquivo: " + file.name + "...";
+
+      var reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          var data = new Uint8Array(evt.target.result);
+          var wb = XLSX.read(data, { type: 'array', cellDates: false });
+          var primeiraAba = wb.SheetNames[0];
+          var ws = wb.Sheets[primeiraAba];
+          var matriz = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+
+          if (!matriz || matriz.length < 2) {
+            throw new Error("A planilha selecionada está vazia ou não possui cabeçalho e dados.");
+          }
+
+          var headerRowIdx = 0;
+          var melhorScore = -1;
+          var termos = ["NOME", "PACIENTE", "PRONTUARIO", "CPF", "CNS", "SUS", "NASCIMENTO", "MAE"];
+          var lim = Math.min(matriz.length, 10);
+          for (var r = 0; r < lim; r++) {
+            var sc = 0;
+            (matriz[r] || []).forEach(function (cel) {
+              var u = normNomeCli(cel);
+              if (termos.some(function (t) { return u.indexOf(t) >= 0; })) sc++;
+            });
+            if (sc > melhorScore) { melhorScore = sc; headerRowIdx = r; }
+          }
+
+          var headers = (matriz[headerRowIdx] || []).map(function (h, i) { return String(h || "").trim() || ("COL_" + i); });
+          var objetos = [];
+          for (var i = headerRowIdx + 1; i < matriz.length; i++) {
+            var row = matriz[i] || [];
+            if (row.join("").trim() === "") continue;
+            var obj = {};
+            for (var c = 0; c < headers.length; c++) {
+              obj[headers[c]] = (row[c] !== undefined && row[c] !== null) ? String(row[c]).trim() : "";
+            }
+            objetos.push(obj);
+          }
+
+          linhasExcelCarregadas = objetos;
+          document.getElementById('nomeArquivoSelecionado').innerText =
+            "Arquivo pronto: " + file.name + " (" + objetos.length + " linha(s) lida(s) da aba '" + primeiraAba + "') — clique em Pré-visualizar Alterações.";
+        } catch (err) {
+          linhasExcelCarregadas = [];
+          document.getElementById('nomeArquivoSelecionado').innerText = "Erro ao ler planilha: " + err.message;
+          mostrarToast("Erro ao ler arquivo: " + err.message, 'erro');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function executarImportacao(dryRun) {
+      if (!dryRun && !previewPronto) {
+        mostrarToast("Faça a pré-visualização antes de confirmar.", 'erro');
+        return;
+      }
+
+      var loadEl = document.getElementById('loadingImportacao');
+      var loadTxt = document.getElementById('textoLoadingImportacao');
+      var btnPrev = document.getElementById('btnPreviewImportacao');
+      var btnConf = document.getElementById('btnConfirmarImportacao');
+
+      if (modoImportacao === 'excel') {
+        if (!linhasExcelCarregadas.length) {
+          mostrarToast("Selecione um arquivo Excel ou CSV válido primeiro.", 'erro');
+          return;
+        }
+      } else {
+        var urlChk = (document.getElementById('imp-sheets-url').value || "").trim();
+        if (!urlChk) {
+          mostrarToast("Informe a URL ou o ID da planilha do Google Sheets.", 'erro');
+          return;
+        }
+      }
+
+      if (!temAppsScript()) {
+        mostrarToast("Pré-visualização local: a reconciliação é executada no servidor do Google Apps Script.");
+        return;
+      }
+
+      loadTxt.innerText = dryRun
+        ? "Comparando com a base atual e calculando pré-visualização..."
+        : "Atualizando base da Microárea 2 e arquivando históricos no Arquivo Morto...";
+      loadEl.classList.remove('hidden');
+      btnPrev.disabled = true;
+      btnConf.disabled = true;
+
+      var onSuccess = function (res) {
+        loadEl.classList.add('hidden');
+        btnPrev.disabled = false;
+        if (!res || res.sucesso === false) {
+          mostrarToast((res && res.mensagem) || "Não foi possível processar a planilha.", 'erro');
+          return;
+        }
+        if (dryRun) {
+          previewPronto = true;
+          btnConf.disabled = false;
+          renderizarPreviewImportacao(res);
+        } else {
+          fecharModalImportacao();
+          mostrarToast(res.mensagem || "Base Microárea 2 atualizada com sucesso!");
+          carregarDados();
+        }
+      };
+
+      var onFail = function (err) {
+        loadEl.classList.add('hidden');
+        btnPrev.disabled = false;
+        btnConf.disabled = !previewPronto;
+        mostrarToast("Erro na importação: " + err.message, 'erro');
+      };
+
+      if (modoImportacao === 'excel') {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFail)
+          .importarPlanilhaMicroarea2({
+            linhas: linhasExcelCarregadas,
+            origem: "Excel/CSV (" + (nomeArquivoExcel || "arquivo") + ")",
+            dryRun: dryRun
+          });
+      } else {
+        var url = document.getElementById('imp-sheets-url').value.trim();
+        var aba = document.getElementById('imp-sheets-aba').value.trim();
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFail)
+          .importarPlanilhaMicroarea2GoogleSheets(url, aba, dryRun);
+      }
+    }
+
+    function renderizarPreviewImportacao(res) {
+      var c = res.contagens || {};
+      document.getElementById('prev-novos').innerText = c.novos || 0;
+      document.getElementById('prev-promovidos').innerText = c.promovidosParaCadastrado || 0;
+      document.getElementById('prev-mantidos-cad').innerText = c.mantidosCadastrados || 0;
+      document.getElementById('prev-arquivo').innerText = c.movidosParaArquivoMorto || 0;
+      document.getElementById('prev-eventuais').innerText = c.mantidosEventuais || 0;
+      document.getElementById('previewTotalLido').innerText = (res.totalLido || 0) + " paciente(s) válidos na planilha";
+
+      function bloco(titulo, corCls, itens) {
+        if (!itens || !itens.length) return "";
+        var nomes = itens.map(function (x) {
+          var pr = x.prontuario ? (" (Pront: " + escHtml(x.prontuario) + ")") : "";
+          return '<span class="inline-block bg-white border border-slate-200 rounded-md px-2 py-0.5 mr-1 mb-1">' + escHtml(x.nome) + pr + '</span>';
+        }).join('');
+        return '<div class="p-3 rounded-xl border ' + corCls + '">' +
+          '<p class="font-bold mb-1.5">' + titulo + ' (' + itens.length + ')</p>' +
+          '<div class="flex flex-wrap">' + nomes + '</div>' +
+        '</div>';
+      }
+
+      var htmlListas = [
+        bloco("Promovidos de Eventual → Cadastrado", "bg-sky-50/70 border-sky-200 text-sky-900", res.promovidosParaCadastrado),
+        bloco("Novos Pacientes", "bg-emerald-50/70 border-emerald-200 text-emerald-900", res.novos),
+        bloco("Movidos para Arquivo Morto (histórico preservado)", "bg-rose-50/70 border-rose-200 text-rose-900", res.movidosParaArquivoMorto),
+        bloco("Mantidos como Eventuais", "bg-amber-50/70 border-amber-200 text-amber-900", res.mantidosEventuais)
+      ].filter(Boolean).join('');
+
+      document.getElementById('listasPreviewImportacao').innerHTML = htmlListas ||
+        '<p class="text-slate-500">Todos os pacientes da planilha já correspondem exatamente aos cadastrados atuais.</p>';
+      document.getElementById('resultadoPreviewImportacao').classList.remove('hidden');
+    }
+
+    // ========================================================================
+    // HISTÓRICO COMPLETO E RESTAURAÇÃO DO ARQUIVO MORTO
+    // ========================================================================
+    function abrirHistoricoPaciente(idPaciente, nomePaciente) {
+      document.getElementById('modalHistorico').classList.remove('hidden');
+      document.getElementById('histTitulo').innerText = nomePaciente || "Histórico Completo";
+      document.getElementById('histSubtitulo').innerText = "Carregando registros...";
+      document.getElementById('loadingHistorico').classList.remove('hidden');
+      document.getElementById('conteudoHistorico').classList.add('hidden');
+
+      if (!temAppsScript()) {
+        document.getElementById('loadingHistorico').classList.add('hidden');
+        var pac = (DADOS.cadastradosAtivos || []).find(function (x) { return x["ID"] === idPaciente || x["Nome"] === nomePaciente; }) || { "ID": idPaciente, "Nome": nomePaciente };
+        renderizarModalHistorico({
+          sucesso: true,
+          arquivado: String(idPaciente || "").indexOf("ARQ-") === 0,
+          dadosArquivo: { idArquivo: idPaciente, dataArquivamento: "10/12/2026", motivo: "Ausente na atualização Microárea 2" },
+          paciente: pac,
+          contagens: { total: 2, relatorios: 1, consultas: 1, atendimentos: 0, dentista: 0 },
+          eventos: [
+            { data: "21/12/2026", horario: "10:15", origem: "Relatórios de Visita", status: "Concluído", titulo: "Consulta de Enfermagem", profissional: "Enf. Camila / ACS Maiko", detalhes: "Acompanhamento em campo e atualização do plano de cuidado." },
+            { data: "23/12/2026", horario: "09:30", origem: "Agenda Médica", status: "AGENDADO", titulo: "Consulta Dr. Muniz", profissional: "Dr. Muniz", detalhes: "Avaliação clínica de rotina." }
+          ]
+        });
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          document.getElementById('loadingHistorico').classList.add('hidden');
+          if (!res || !res.sucesso) {
+            mostrarToast("Não foi possível carregar o histórico.", 'erro');
+            return;
+          }
+          renderizarModalHistorico(res);
+        })
+        .withFailureHandler(function (err) {
+          document.getElementById('loadingHistorico').classList.add('hidden');
+          mostrarToast("Erro ao carregar histórico: " + err.message, 'erro');
+        })
+        .getHistoricoCompletoPaciente(idPaciente, nomePaciente);
+    }
+
+    function fecharModalHistorico() {
+      document.getElementById('modalHistorico').classList.add('hidden');
+    }
+
+    function renderizarModalHistorico(res) {
+      var p = res.paciente || {};
+      var ct = res.contagens || {};
+      var evs = res.eventos || [];
+
+      document.getElementById('histTitulo').innerText = p["Nome"] || "Paciente";
+      document.getElementById('histSubtitulo').innerText =
+        "ID: " + (p["ID"] || "-") + " • Prontuário: " + (p["Nº Prontuário"] || "Eventual (sem prontuário)") + " • Total de registros: " + (ct.total || 0);
+
+      var bannerArquivo = (res.arquivado && res.dadosArquivo)
+        ? '<div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">' +
+            '<p class="font-bold">Registro no Arquivo Morto (' + escHtml(res.dadosArquivo.idArquivo) + ')</p>' +
+            '<p class="mt-0.5">Arquivado em <strong>' + escHtml(res.dadosArquivo.dataArquivamento) + '</strong> — ' + escHtml(res.dadosArquivo.motivo) + '</p>' +
+          '</div>'
+        : '';
+
+      var fichaCad = '<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+        '<div><span class="text-slate-500">Nascimento:</span> <strong>' + escHtml(p["Data de nascimento"] || "-") + '</strong> (' + escHtml(p["Idade"] || "-") + ' anos)</div>' +
+        '<div><span class="text-slate-500">Sexo:</span> <strong>' + escHtml(p["Sexo"] || "-") + '</strong></div>' +
+        '<div><span class="text-slate-500">CPF:</span> <strong>' + escHtml(p["CPF"] || "-") + '</strong></div>' +
+        '<div><span class="text-slate-500">CNS/SUS:</span> <strong>' + escHtml(p["Cartão Nacional de Saúde (CNS/SUS)"] || "-") + '</strong></div>' +
+        '<div class="sm:col-span-2"><span class="text-slate-500">Mãe:</span> <strong>' + escHtml(p["Nome da mãe"] || "-") + '</strong></div>' +
+        '<div><span class="text-slate-500">Telefone:</span> <strong>' + escHtml(p["Telefone"] || "-") + '</strong></div>' +
+        '<div><span class="text-slate-500">Enfermagem / Últ. Visita:</span> <strong>' + escHtml(p["Passou Enfermagem?"] || "Não") + '</strong> (' + escHtml(p["Data Última Visita"] || "-") + ')</div>' +
+        '<div class="sm:col-span-2"><span class="text-slate-500">Endereço:</span> <strong>' + escHtml(p["Endereço"] || "-") + '</strong></div>' +
+        (p["Alertas/Observações"] ? '<div class="sm:col-span-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950"><strong>Alertas:</strong> ' + escHtml(p["Alertas/Observações"]) + '</div>' : '') +
+      '</div>';
+
+      var pillsCont = '<div class="flex flex-wrap gap-2 text-xs">' +
+        '<span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">Relatórios de Visita: ' + (ct.relatorios || 0) + '</span>' +
+        '<span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 font-semibold">Agenda Médica: ' + (ct.consultas || 0) + '</span>' +
+        '<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Atendimentos: ' + (ct.atendimentos || 0) + '</span>' +
+        '<span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 font-semibold">Fila Dentista: ' + (ct.dentista || 0) + '</span>' +
+      '</div>';
+
+      var timeline = evs.length
+        ? '<div class="space-y-3 border-l-2 border-[#0EA5A4]/40 pl-4 ml-1">' +
+            evs.map(function (ev) {
+              return '<div class="relative bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">' +
+                '<span class="absolute -left-[23px] top-4 w-3 h-3 rounded-full bg-[#0EA5A4] ring-4 ring-white"></span>' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold text-[#0B2545]">' + escHtml(ev.data) + (ev.horario ? ' às ' + escHtml(ev.horario) : '') + ' — ' + escHtml(ev.origem) + '</span>' +
+                  (ev.status ? '<span class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700">' + escHtml(ev.status) + '</span>' : '') +
+                '</div>' +
+                '<p class="text-xs font-semibold text-[#0EA5A4] mt-0.5">' + escHtml(ev.titulo) + (ev.profissional ? ' • ' + escHtml(ev.profissional) : '') + '</p>' +
+                (ev.detalhes ? '<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">' + escHtml(ev.detalhes) + '</p>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>'
+        : '<p class="text-xs text-slate-500 py-4 text-center bg-slate-50 rounded-xl border border-slate-200">Nenhum atendimento, visita ou agendamento registrado para este paciente até o momento.</p>';
+
+      var cont = document.getElementById('conteudoHistorico');
+      cont.innerHTML = bannerArquivo + fichaCad + pillsCont +
+        '<h4 class="text-sm font-bold text-[#0B2545] pt-1">Linha do Tempo Completa (do princípio ao fim)</h4>' + timeline;
+      cont.classList.remove('hidden');
+    }
+
+    function confirmarRestaurarArquivo(idArquivo, nomePaciente) {
+      abrirModalAcao({
+        titulo: "Restaurar do Arquivo Morto",
+        descricao: "Deseja restaurar " + nomePaciente + " do Arquivo Morto de volta para a base ativa de Cadastrados?",
+        comCampo: false,
+        textoConfirmar: "Restaurar Paciente",
+        onConfirm: function () {
+          if (!temAppsScript()) {
+            mostrarToast("Pré-visualização local: paciente restaurado no Google Apps Script.");
+            return;
+          }
+          mostrarToast("Restaurando paciente do Arquivo Morto...");
+          google.script.run
+            .withSuccessHandler(function (r) {
+              mostrarToast((r && r.mensagem) || "Paciente restaurado!");
+              carregarDados();
+            })
+            .withFailureHandler(function (err) { mostrarToast("Erro ao restaurar: " + err.message, 'erro'); })
+            .restaurarDoArquivoMorto(idArquivo);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
