@@ -219,9 +219,9 @@
       );
     }
 
-    /* Enquadramento preciso para as 3 fotos verticais (576x1024) */
-    .pos-abordagem { object-position: 50% 68%; }
-    .pos-enfermagem { object-position: 50% 42%; }
+    /* Enquadramento preciso para as 3 fotos editoriais 16:9 */
+    .pos-abordagem { object-position: 50% 60%; }
+    .pos-enfermagem { object-position: 45% 35%; }
     .pos-unidade { object-position: 50% 50%; }
 
     /* Banner lateral/contextual nas abas operacionais */
@@ -1252,6 +1252,7 @@
     // ========================================================================
     // ASSETS ESTÁVEIS VIA GITHUB PAGES (COM FALLBACK AUTOMÁTICO)
     // ========================================================================
+    var ASSET_VERSION = 'v=2';
     var ASSET_PAGES_BASE = 'https://maikoldurand2-ops.github.io/Restaura-me/assets/';
     var ASSET_RAW_BASE = 'https://raw.githubusercontent.com/maikoldurand2-ops/Restaura-me/main/assets/';
 
@@ -1263,15 +1264,15 @@
         var extraFb = img.getAttribute('data-extra-fallback') || '';
         var tentativas = [];
         if (ehLocal) {
-          tentativas.push('../assets/' + arquivo);
-          tentativas.push('./assets/' + arquivo);
+          tentativas.push('../assets/' + arquivo + '?' + ASSET_VERSION);
+          tentativas.push('./assets/' + arquivo + '?' + ASSET_VERSION);
         }
-        tentativas.push(ASSET_PAGES_BASE + arquivo);
-        tentativas.push(ASSET_RAW_BASE + arquivo);
+        tentativas.push(ASSET_PAGES_BASE + arquivo + '?' + ASSET_VERSION);
+        tentativas.push(ASSET_RAW_BASE + arquivo + '?' + ASSET_VERSION);
         if (arquivo.slice(-5) === '.webp') {
           var jpgAlt = arquivo.slice(0, -5) + '.jpg';
-          tentativas.push(ASSET_PAGES_BASE + jpgAlt);
-          tentativas.push(ASSET_RAW_BASE + jpgAlt);
+          tentativas.push(ASSET_PAGES_BASE + jpgAlt + '?' + ASSET_VERSION);
+          tentativas.push(ASSET_RAW_BASE + jpgAlt + '?' + ASSET_VERSION);
         }
         if (extraFb) tentativas.push(extraFb);
 
